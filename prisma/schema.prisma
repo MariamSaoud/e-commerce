@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model cart {
+  cart_id       Int             @id @default(autoincrement())
+  is_ordered    Boolean
+  user_id       Int
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  user          user            @relation(fields: [user_id], references: [user_id], onDelete: Cascade, map: "Cart_user_id_fkey")
+  cart_products cart_products[]
+  order         order[]
+
+  @@index([user_id], map: "Cart_user_id_fkey")
+}
+
+model cart_products {
+  cart_products_id Int      @id @default(autoincrement())
+  price            Decimal
+  cart_id          Int
+  product_id       Int
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  cart             cart     @relation(fields: [cart_id], references: [cart_id], onDelete: Cascade, map: "Cart_products_cart_id_fkey")
+  product          product  @relation(fields: [product_id], references: [product_id], onDelete: Cascade, map: "Cart_products_product_id_fkey")
+
+  @@index([cart_id], map: "Cart_products_cart_id_fkey")
+  @@index([product_id], map: "Cart_products_product_id_fkey")
+}
+
+model category {
+  category_id Int       @id @default(autoincrement())
+  name        String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  product     product[]
+}
+
+model comment {
+  comment_id Int      @id @default(autoincrement())
+  comment    String
+  product_id Int
+  user_id    Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  product    product  @relation(fields: [product_id], references: [product_id], onDelete: Cascade, map: "Comment_product_id_fkey")
+  user       user     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, map: "Comment_user_id_fkey")
+
+  @@index([product_id], map: "Comment_product_id_fkey")
+  @@index([user_id], map: "Comment_user_id_fkey")
+}
+
+model order {
+  order_id       Int          @id @default(autoincrement())
+  status         order_status @default(PENDING)
+  sending_date   DateTime
+  receiving_date DateTime
+  total_price    Decimal
+  cart_id        Int
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  cart           cart         @relation(fields: [cart_id], references: [cart_id], onDelete: Cascade, map: "Order_cart_id_fkey")
+
+  @@index([cart_id], map: "Order_cart_id_fkey")
+}
+
+model product {
+  product_id     Int              @id @default(autoincrement())
+  name           String
+  description    String
+  availability   Boolean?         @default(true)
+  barcode        String
+  price          Decimal          @default(0.000000000000000000000000000000)
+  notes          String
+  quantity       Int              @default(0)
+  vendor_id      Int
+  category_id    Int
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  cart_products  cart_products[]
+  comment        comment[]
+  category       category         @relation(fields: [category_id], references: [category_id], onDelete: Cascade, map: "Product_category_id_fkey")
+  user           user             @relation(fields: [vendor_id], references: [user_id], onDelete: Cascade, map: "Product_vendor_id_fkey")
+  product_images product_images[]
+  wish_list      wish_list[]
+
+  @@index([category_id], map: "Product_category_id_fkey")
+  @@index([vendor_id], map: "Product_vendor_id_fkey")
+}
+
+model product_images {
+  product_images_id Int      @id @default(autoincrement())
+  img_url           String
+  product_id        Int
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  product           product  @relation(fields: [product_id], references: [product_id], onDelete: Cascade, map: "Product_images_product_id_fkey")
+
+  @@index([product_id], map: "Product_images_product_id_fkey")
+}
+
+model user {
+  user_id       Int         @id @default(autoincrement())
+  first_name    String
+  middle_name   String
+  last_name     String
+  full_address  String
+  is_suspend    Boolean?    @default(false)
+  is_blocked    Boolean?    @default(false)
+  email         String      @unique(map: "email") @db.VarChar(255)
+  password      String
+  role          user_role
+  mobile_number String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  cart          cart[]
+  comment       comment[]
+  product       product[]
+  wish_list     wish_list[]
+}
+
+model wish_list {
+  wish_list_id Int      @id @default(autoincrement())
+  product_id   Int
+  user_id      Int
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  product      product  @relation(fields: [product_id], references: [product_id], onDelete: Cascade, map: "Wish_list_product_id_fkey")
+  user         user     @relation(fields: [user_id], references: [user_id], onDelete: Cascade, map: "Wish_list_user_id_fkey")
+
+  @@index([product_id], map: "Wish_list_product_id_fkey")
+  @@index([user_id], map: "Wish_list_user_id_fkey")
+}
+
+enum order_status {
+  PENDING
+  CANCELED
+  CONFIRMED
+}
+
+enum user_role {
+  VENDOR
+  USER
+  ADMIN
+}

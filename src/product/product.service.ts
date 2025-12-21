@@ -1,0 +1,74 @@
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { addProductDto } from './dto/addProduct.dto.js';
+
+@Injectable()
+export class ProductService {
+    constructor(private prismaService:PrismaService){}
+    async addProduct(dto:addProductDto,category_id:number,user_id:number){
+        return await this.prismaService.product.create({data:{category_id:category_id,vendor_id:user_id,... dto}})
+    }
+    async updateProductDetails(dto:addProductDto,product_id:number,user_id:number,role:string){
+        if(role=='VENDOR'){
+        let myPermissions=await this.product_permissions(product_id,user_id)
+        if(myPermissions){
+            return await this.prismaService.product.update({where:{product_id:product_id},data:{... dto}})
+        }
+        else {
+            throw new ForbiddenException('You Are Not The Product Owner!')
+        }
+        }else{
+            return await this.prismaService.product.update({where:{product_id:product_id},data:{... dto}})
+        }
+    }
+    async deleteProductDetails(product_id:number,user_id:number,role:string){
+        let myPermissions=await this.product_permissions(product_id,user_id)
+        let myProduct=await this.prismaService.product.findUnique({where:{product_id:product_id}})
+        if(!myProduct){
+            throw new NotFoundException('the product deleted previously!')
+        }
+        if(role=='VENDOR'){
+        if(myPermissions){
+            return await this.prismaService.product.delete({where:{product_id:product_id}})
+        }
+        else {
+            throw new ForbiddenException('You Are Not The Product Owner!')
+        }
+        }else{return await this.prismaService.product.delete({where:{product_id:product_id}})}
+    }
+    async product_permissions(product_id:number,user_id:number){
+        let product=await this.prismaService.product.findUnique({where:{product_id:product_id}})
+        let productOwner=product?.vendor_id
+        if(productOwner!==user_id){
+            return false
+        }
+        return true
+    }
+    async changeAvailability(product_id:number,user_id:number){
+        let myPermissions=await this.product_permissions(product_id,user_id)
+        let myProduct=await this.prismaService.product.findUnique({where:{product_id:product_id}})
+        if(!myProduct){
+            throw new NotFoundException('the product deleted previously!')
+        }
+        if(myPermissions){
+            return await this.prismaService.product.update({where:{product_id:product_id},data:{availability:!myProduct.availability}})
+        }
+        else {
+            throw new ForbiddenException('You Are Not The Product Owner!')
+        }
+    }
+    async readMyProducts(user_id:number,role:string,page:number,limit:number){
+        let offset=(page-1)*limit;
+        if(role=='VENDOR'){
+        let total=Math.ceil((await this.prismaService.product.count({where:{user:{user_id:user_id}}}))/limit)
+        let pagination={page:page,limit:limit,numberOfPages:total}
+        return {data:await this.prismaService.product.findMany({where:{user:{user_id:user_id}},skip:offset,take:limit}),
+            pagination:pagination}
+        }else{
+        let total=Math.ceil((await this.prismaService.product.count())/limit)
+        let pagination={page:page,limit:limit,numberOfPages:total}
+        return {data:await this.prismaService.product.findMany({skip:offset,take:limit}),
+            pagination:pagination}
+        }
+    }
+}

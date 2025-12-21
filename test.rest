@@ -1,0 +1,185 @@
+@hostName=http://localhost:5555
+
+POST {{hostName}}/auth/admin-signup
+Content-Type: application/json
+
+{
+    "first_name":"Mariam",
+    "middle_name":"Elias",
+    "last_name":"Saoud",
+    "full_address":"Syria-Lattakia",
+    "email":"lovelymarmoush.saoud14@gmail.com",
+    "password":"1234",
+    "mobile_number":"+XXXXXXXXXXXXXXXXX"
+}
+###
+POST {{hostName}}/auth/vendor-signup
+Content-Type: application/json
+
+{
+    "first_name":"Maria",
+    "middle_name":"Elias",
+    "last_name":"Saoud",
+    "full_address":"Syria-Lattakia",
+    "email":"lovelymarmoush.saoud19@gmail.com",
+    "password":"1234",
+    "mobile_number":"+XXXXXXXXXXXXXXXXX"
+}
+###
+POST {{hostName}}/auth/user-signup
+Content-Type: application/json
+
+{
+    "first_name":"Tia",
+    "middle_name":"Elias",
+    "last_name":"Saoud",
+    "full_address":"Syria-Lattakia",
+    "email":"lovelyNutella.saoud19@gmail.com",
+    "password":"1234",
+    "mobile_number":"+XXXXXXXXXXXXXXXXX"
+}
+###
+POST {{hostName}}/auth/user-signin
+Content-Type: application/json
+
+{
+    "email":"lovelyNutella.saoud19@gmail.com",
+    "password":"1234"
+}
+###
+POST {{hostName}}/auth/vendor-signin
+Content-Type: application/json
+
+{
+    "email":"lovelymarmoush.saoud19@gmail.com",
+    "password":"1234"
+}
+
+###
+POST {{hostName}}/auth/admin-signin
+Content-Type: application/json
+
+{
+    "email":"lovelymarmoush.saoud14@gmail.com",
+    "password":"1234"
+}
+###
+POST {{hostName}}/users/refresh/1
+Content-Type: application/json
+
+{
+    "email":"lovelymarmoush.saoud14@gmail.com"
+}
+###
+GET {{hostName}}/users
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjU5OTM0NTMsImV4cCI6MTc2NTk5NzA1M30.sRHDTVAgKUkQKFk0mISsaX6oJ54ITXc4LubyZSsgemY
+###
+PATCH {{hostName}}/users/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjp7ImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20ifSwiaWF0IjoxNzY1OTkzNzk1LCJleHAiOjE3NjU5OTczOTV9.K4vcD1__kvwdDfkErW4JJFU6Q8Moif27_zu8PrTIhKE
+
+{
+    "first_name":"Mariam"
+}
+###
+GET {{hostName}}/users/all?limit=1&page=1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYwNTU0MjcsImV4cCI6MTc2NjA1OTAyN30.QCzATjn2UHQ8wAw0Hym-Ti7Rkh4bDnAFRBAafpaWOZU
+###
+POST {{hostName}}/products/2
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTQxMTAsImV4cCI6MTc2NjI1NzcxMH0.XSfvlXJw5m616lmeqqIXTDUGigLQIlJiLS_vqTj6i4A
+
+{
+    "name":"Potato Chips",    
+  "description":"potato chips isn't safe for children under 5 years", 
+  "availability":true,
+  "barcode":"000000000001",  
+  "price":3.5,         
+  "notes":"keep it from children and from dirty", 
+  "quantity":7
+}
+###
+PATCH {{hostName}}/products/5
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
+
+{
+    "name":"Potato Chips",    
+  "description":"potato chips isn't safe for children under 5 years", 
+  "availability":true,
+  "barcode":"01010000000001",  
+  "price":3.0,         
+  "notes":"keep it from children under 5 years and from dirty", 
+  "quantity":7
+}
+###
+DELETE {{hostName}}/products/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
+###
+PATCH {{hostName}}/products/availability/2
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
+###
+GET {{hostName}}/products/vendor?page=1&limit=2
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
+###
+POST {{hostName}}/comments/3
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2NjI1MTgxMiwiZXhwIjoxNzY2MjU1NDEyfQ.mGAFWGPmAnbdYHF9pNQr1dkEeNQ9JmX4tWnJJGSkUkY
+
+{
+    "comment":"It's Nice, Try It"
+}
+###
+PATCH {{hostName}}/comments/3
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2NjI1MTgxMiwiZXhwIjoxNzY2MjU1NDEyfQ.mGAFWGPmAnbdYHF9pNQr1dkEeNQ9JmX4tWnJJGSkUkY
+
+{
+    "comment":"It Is Cool!"
+}
+###
+DELETE {{hostName}}/comments/3
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2NjI1MTgxMiwiZXhwIjoxNzY2MjU1NDEyfQ.mGAFWGPmAnbdYHF9pNQr1dkEeNQ9JmX4tWnJJGSkUkY
+###
+GET {{hostName}}/comments/1?page=1&limit=2
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2NjI1MTgxMiwiZXhwIjoxNzY2MjU1NDEyfQ.mGAFWGPmAnbdYHF9pNQr1dkEeNQ9JmX4tWnJJGSkUkY
+###
+POST {{hostName}}/categories
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTY4MzMsImV4cCI6MTc2NjI2MDQzM30.VqRBhyYztF2aRWruwHeKI6P9-0KL-Rrf3dLuwNT8zV8
+
+{
+    "name":"salts"
+}
+###
+PATCH  {{hostName}}/categories/4
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTY4MzMsImV4cCI6MTc2NjI2MDQzM30.VqRBhyYztF2aRWruwHeKI6P9-0KL-Rrf3dLuwNT8zV8
+
+{
+    "name":"SALTS"
+}
+###
+GET {{hostName}}/categories?page=1&limit=2
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTY4MzMsImV4cCI6MTc2NjI2MDQzM30.VqRBhyYztF2aRWruwHeKI6P9-0KL-Rrf3dLuwNT8zV8
+###
+DELETE {{hostName}}/categories/4
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTY4MzMsImV4cCI6MTc2NjI2MDQzM30.VqRBhyYztF2aRWruwHeKI6P9-0KL-Rrf3dLuwNT8zV8
+###
+POST {{hostName}}/wish-list/3
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2NjI1MTgxMiwiZXhwIjoxNzY2MjU1NDEyfQ.mGAFWGPmAnbdYHF9pNQr1dkEeNQ9JmX4tWnJJGSkUkY
+###
+GET {{hostName}}/wish-list?page=1&limit=1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2NjI1MTgxMiwiZXhwIjoxNzY2MjU1NDEyfQ.mGAFWGPmAnbdYHF9pNQr1dkEeNQ9JmX4tWnJJGSkUkY
+###

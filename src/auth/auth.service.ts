@@ -1,0 +1,64 @@
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { ROLE, SignupDto } from './dto/signup.dto.js';
+import * as argon from "argon2"
+import { SignInDto } from './dto/signin.dto.js';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+@Injectable()
+export class AuthService {
+    constructor(private prismaService:PrismaService,private jwt:JwtService,private config:ConfigService) {}
+    async signUp<T extends ROLE>(dto:SignupDto,role:ROLE){
+        try {
+        dto.password=await argon.hash(dto.password)
+            if(role==0){
+            return await this.prismaService.user.create({data:{role:'ADMIN',... dto},omit:{password:true}})
+            }else if(role==1){
+                return await this.prismaService.user.create({data:{role:'USER',... dto},omit:{password:true}})
+            }else{
+                return await this.prismaService.user.create({data:{role:'VENDOR',... dto},omit:{password:true}})
+            }
+        } catch (error) {
+            if(error instanceof PrismaClientKnownRequestError){
+                    throw new ForbiddenException('Credentials Created!')
+            }
+            throw error
+        }
+        }
+    async signIn<T extends ROLE>(dto:SignInDto,role:ROLE){
+        try {
+        let user=await this.prismaService.user.findUnique({where:{email:dto.email}})
+        if(!user){
+            throw new ForbiddenException('Email Incorrect!')
+        }
+        let pwMatches=await argon.verify(user.password,dto.password)
+        if(!pwMatches){
+            throw new ForbiddenException('Password Incorrect!')
+        }
+        if((role==0&&user.role=="ADMIN")||(role==1&&user.role=="USER")||(role==2&&user.role=="VENDOR")){
+            return await this.signToken(user.user_id,user.email)
+        }else{
+            throw new ForbiddenException('Not Allowed To Login In This Role!')
+        }
+        } catch (error) {
+            if(error instanceof PrismaClientKnownRequestError){
+                if(error.code==='P2002'){   //duplicate data error 
+                    throw new ForbiddenException('Credentials Created!')
+                }
+            }
+            throw error
+        }
+    }
+    async signToken(id:number,email:string):Promise<{access_token:string}>{
+        const payload={
+            sub:id,
+            email
+        }
+        const secret=this.config.get('JWT_SECRET')
+        const token=await this.jwt.signAsync(payload,{
+            expiresIn:'1h',secret:secret
+        })
+        return {access_token:token}
+    }
+}

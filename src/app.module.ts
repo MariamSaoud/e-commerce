@@ -1,0 +1,16 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from './auth/auth.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { ConfigModule } from '@nestjs/config';
+import { UserModule } from './user/user.module.js';
+import { ProductModule } from './product/product.module.js';
+import { CommentsModule } from './comments/comments.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
+import { WishListModule } from './wish-list/wish-list.module.js';
+
+@Module({
+  imports: [ConfigModule.forRoot({isGlobal:true}),AuthModule, PrismaModule, UserModule, ProductModule, CommentsModule, CategoriesModule, WishListModule],
+  controllers: [],
+  providers: [],
+})
+export class AppModule {}
