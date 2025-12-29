@@ -63,6 +63,10 @@ export class ProductController {
     getVendorProducts(@Query('page',ParseIntPipe) page:number,@GetUser('role') role:string,@Query('limit',ParseIntPipe) limit:number){
         return this.productService.getVendorProducts(page,limit)
     }
+    @Get('public')
+    search(@Query('category_id',new ParseIntPipe({optional:true})) category_id:number|undefined,@Query('search') search:string|undefined){
+        return this.productService.search(category_id,search)
+    }
     @Get(':product_id')
     getProduct(@Param('product_id',ParseIntPipe) product_id:number){
         return this.productService.getProduct(product_id)

@@ -101,4 +101,14 @@ export class ProductService {
         return await this.prismaService.user
         .findMany({where:{role:'VENDOR'},select:{user_id:true,first_name:true,middle_name:true,last_name:true,product:{take:limit,skip:offset}}})
     }
+    async search(category_id:number|undefined,search:string|undefined){
+        let query={}
+        if(category_id!==undefined){
+            query={... query,category_id:category_id}
+        }
+        if(search!==undefined){
+            query={... query,name:{contains:search}}
+        }
+        return await this.prismaService.product.findMany({where:query})
+    }
 }

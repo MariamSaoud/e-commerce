@@ -271,3 +271,7 @@ PATCH {{hostName}}/users/suspend/5
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY5MjExMjgsImV4cCI6MTc2NjkyNDcyOH0.cE-P2iLFCn4ki-t8uDLPsIF8fUFYlVka9F5bSyCnBk8
 ###
+GET {{hostName}}/products/public?search=PO
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY5MjExMjgsImV4cCI6MTc2NjkyNDcyOH0.cE-P2iLFCn4ki-t8uDLPsIF8fUFYlVka9F5bSyCnBk8
+###
