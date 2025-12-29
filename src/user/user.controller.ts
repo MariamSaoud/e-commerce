@@ -8,29 +8,37 @@ import { RolesGuard } from '../auth/checkRole/roles.guard.js';
 import { ROLE } from '../auth/dto/signup.dto.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { AuthGuard } from '@nestjs/passport';
+import { CanManage } from '../auth/checkActive/canManage.js';
 
 @Controller('users')
 export class UserController {
     constructor(private userService:UserService){}
-    @Post('refresh/:user_id')
-    refreshToken(@Param('user_id',ParseIntPipe) user_id:number,@Body() email:string){
-        return this.userService.refreshToken(user_id,email)
-    }
     @Get()
-    @UseGuards(JwtGuard)
+    @UseGuards(JwtGuard,CanManage)
     getProfile(@GetUser() user:user){
         return user
     }
-    @Patch(':user_id')
-    @UseGuards(JwtGuard)
+    @Patch()
+    @UseGuards(JwtGuard,CanManage)
     editProfile(@GetUser('user_id') user_id:number,@Body() dto:EditProfileDto){
         return this.userService.editProfile(user_id,dto)
     }
     @Get('all')
     @Roles(ROLE.ADMIN)
-    @UseGuards(JwtGuard,RolesGuard)
+    @UseGuards(JwtGuard,RolesGuard,CanManage)
     getAllUsers(@Query('limit',ParseIntPipe) limit:number,@Query('page',ParseIntPipe) page:number){
         return this.userService.showAllUsers(limit,page)
     }
-    //suspend/deactivate users --by admin
+    @Patch('block/:user_id')            //toggle
+    @Roles(ROLE.ADMIN)
+    @UseGuards(JwtGuard,RolesGuard,CanManage)
+    blockUser(@Param('user_id',ParseIntPipe) user_id:number){
+        return this.userService.blockUser(user_id)
+    }
+    @Patch('suspend/:user_id')       //toggle
+    @Roles(ROLE.ADMIN)
+    @UseGuards(JwtGuard,RolesGuard,CanManage)
+    suspendUser(@Param('user_id',ParseIntPipe) user_id:number){
+        return this.userService.suspendUser(user_id)
+    }
 }

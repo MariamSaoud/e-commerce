@@ -25,7 +25,7 @@ export class CommentsService {
             throw new ForbiddenException("Can't Do It ,This is not your comment")
         }
     }
-    async isMyComment(user_id:number,comment_id:number){
+    private async isMyComment(user_id:number,comment_id:number){
         let myComment=await this.prismaService.comment.findUnique({where:{comment_id:comment_id}})
         if(!myComment){
             throw new NotFoundException("isn't here")

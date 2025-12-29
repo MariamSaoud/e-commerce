@@ -12,9 +12,15 @@ import { updateProductDto } from './dto/updateProduct.dto.js';
 export class ProductController {
     constructor(private productService:ProductService){}
     @Post(':category_id')
-    @Roles(ROLE.VENDOR,ROLE.ADMIN)
+    @Roles(ROLE.VENDOR)
     @UseGuards(JwtGuard,RolesGuard)
     addProduct(@Body() dto:addProductDto,@Param('category_id',ParseIntPipe) category_id:number,@GetUser('user_id') user_id:number){
+        return this.productService.addProduct(dto,category_id,user_id)
+    }
+    @Post('admin/:category_id')
+    @Roles(ROLE.ADMIN)
+    @UseGuards(JwtGuard,RolesGuard)
+    adminAddProduct(@Body() dto:addProductDto,@Param('category_id',ParseIntPipe) category_id:number,@Query('user_id',ParseIntPipe) user_id:number){
         return this.productService.addProduct(dto,category_id,user_id)
     }
     @Patch(':product_id')
@@ -29,11 +35,11 @@ export class ProductController {
     deleteProductDetails(@Param('product_id',ParseIntPipe) product_id:number,@GetUser('user_id') user_id:number,@GetUser('role') role:string){
         return this.productService.deleteProductDetails(product_id,user_id,role)
     }
-    @Patch('availability/:product_id')
+    @Patch('quantity/:product_id')  //increase one
     @Roles(ROLE.VENDOR)
     @UseGuards(JwtGuard,RolesGuard)
-    changeAvailability(@Param('product_id',ParseIntPipe) product_id:number,@GetUser('user_id') user_id:number){
-        return this.productService.changeAvailability(product_id,user_id)
+    increaseQuantity(@Param('product_id',ParseIntPipe) product_id:number,@GetUser('user_id') user_id:number){
+        return this.productService.changeQuantity(product_id,user_id)
     }
     @Get('vendor')    
     @Roles(ROLE.VENDOR,ROLE.ADMIN)
@@ -41,7 +47,27 @@ export class ProductController {
     readMyProducts(@GetUser('user_id') user_id:number,@Query('limit',ParseIntPipe) limit:number,@Query('page',ParseIntPipe) page:number,@GetUser('role') role:string){
         return this.productService.readMyProducts(user_id,role,page,limit)
     }
+    @Patch('activate/:product_id')
+    @Roles(ROLE.ADMIN)
+    @UseGuards(JwtGuard,RolesGuard)
+    activateProduct(@Param('product_id',ParseIntPipe) product_id:number){     //toggle
+        return this.productService.activateProduct(product_id)
+    }
+    @Patch('suspend/:product_id')
+    @Roles(ROLE.ADMIN)
+    @UseGuards(JwtGuard,RolesGuard)
+    suspendProduct(@Param('product_id',ParseIntPipe) product_id:number){         //toggle
+        return this.productService.suspendProduct(product_id)
+    }
+    @Get('vendor-public')
+    getVendorProducts(@Query('page',ParseIntPipe) page:number,@GetUser('role') role:string,@Query('limit',ParseIntPipe) limit:number){
+        return this.productService.getVendorProducts(page,limit)
+    }
+    @Get(':product_id')
+    getProduct(@Param('product_id',ParseIntPipe) product_id:number){
+        return this.productService.getProduct(product_id)
+    }
     //upload images for their product  --vendor privilege
-    //suspend/deactivate product --admin
     //search product --public
+    //swagger documentation!
 }

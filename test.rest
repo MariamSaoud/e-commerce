@@ -64,12 +64,9 @@ Content-Type: application/json
     "password":"1234"
 }
 ###
-POST {{hostName}}/users/refresh/1
+POST {{hostName}}/auth/refresh/1
 Content-Type: application/json
-
-{
-    "email":"lovelymarmoush.saoud14@gmail.com"
-}
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2NjgzNDQ3NiwiZXhwIjoxNzY2ODUyNDc2fQ.sv1c6r_ySYIJrE84EAZaaABqzwNYQLfVgM11sOYkyAo
 ###
 GET {{hostName}}/users
 Content-Type: application/json
@@ -101,6 +98,20 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsI
   "quantity":7
 }
 ###
+POST {{hostName}}/products/admin/2?user_id=3
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTQxMTAsImV4cCI6MTc2NjI1NzcxMH0.XSfvlXJw5m616lmeqqIXTDUGigLQIlJiLS_vqTj6i4A
+
+{
+    "name":"Potato Chips",    
+  "description":"potato chips isn't safe for children under 5 years", 
+  "availability":true,
+  "barcode":"000000000001",  
+  "price":3.5,         
+  "notes":"keep it from children and from dirty", 
+  "quantity":7
+}
+###
 PATCH {{hostName}}/products/5
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
@@ -119,13 +130,25 @@ DELETE {{hostName}}/products/1
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
 ###
-PATCH {{hostName}}/products/availability/2
+PATCH {{hostName}}/products/quantity/2      
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
 ###
 GET {{hostName}}/products/vendor?page=1&limit=2
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
+###
+PATCH {{hostName}}/products/activate/2
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY4NDQyMjQsImV4cCI6MTc2Njg0NzgyNH0.fkeoQI1MiOCBx1rC80Z5fextc7lmUcgY950en3sHvhg
+###
+PATCH {{hostName}}/products/suspend/2
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY4NDQyMjQsImV4cCI6MTc2Njg2MjIyNH0.oQ0ocfvNy6-YhMzkDnqyzkQRgwsbjUYuAgg7_BN4YXc
+###
+GET {{hostName}}/products/2
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY4NDQyMjQsImV4cCI6MTc2Njg0NzgyNH0.fkeoQI1MiOCBx1rC80Z5fextc7lmUcgY950en3sHvhg
 ###
 POST {{hostName}}/comments/3
 Content-Type: application/json
@@ -182,4 +205,69 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsI
 GET {{hostName}}/wish-list?page=1&limit=1
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2NjI1MTgxMiwiZXhwIjoxNzY2MjU1NDEyfQ.mGAFWGPmAnbdYHF9pNQr1dkEeNQ9JmX4tWnJJGSkUkY
+###
+GET {{hostName}}/products/vendor-public?page=1&limit=1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY4NDQyMjQsImV4cCI6MTc2Njg0NzgyNH0.fkeoQI1MiOCBx1rC80Z5fextc7lmUcgY950en3sHvhg
+###
+POST {{hostName}}/carts/3
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+
+{
+    "quantity":2
+}
+###
+DELETE {{hostName}}/carts/1?product_id=3
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+###
+PATCH {{hostName}}/carts/3?key=INCREASE
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+
+
+{
+    "quantity":1
+}
+###
+POST {{hostName}}/carts/order/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+###
+GET {{hostName}}/carts?page=1&limit=1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+###
+GET {{hostName}}/carts/not-ordered?page=1&limit=1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+###
+GET {{hostName}}/carts/admin?page=1&limit=1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY5MjExMjgsImV4cCI6MTc2NjkyNDcyOH0.cE-P2iLFCn4ki-t8uDLPsIF8fUFYlVka9F5bSyCnBk8
+###
+PATCH {{hostName}}/orders/cancel/5
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+###
+PATCH {{hostName}}/orders/confirm/5
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+###
+GET {{hostName}}/orders?page=1&limit=1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+###
+GET {{hostName}}/orders/admin?page=1&limit=1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY5MjExMjgsImV4cCI6MTc2NjkyNDcyOH0.cE-P2iLFCn4ki-t8uDLPsIF8fUFYlVka9F5bSyCnBk8
+###
+PATCH {{hostName}}/users/block/5
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY5MjExMjgsImV4cCI6MTc2NjkyNDcyOH0.cE-P2iLFCn4ki-t8uDLPsIF8fUFYlVka9F5bSyCnBk8
+###
+PATCH {{hostName}}/users/suspend/5
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY5MjExMjgsImV4cCI6MTc2NjkyNDcyOH0.cE-P2iLFCn4ki-t8uDLPsIF8fUFYlVka9F5bSyCnBk8
 ###

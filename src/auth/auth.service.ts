@@ -37,7 +37,9 @@ export class AuthService {
             throw new ForbiddenException('Password Incorrect!')
         }
         if((role==0&&user.role=="ADMIN")||(role==1&&user.role=="USER")||(role==2&&user.role=="VENDOR")){
-            return await this.signToken(user.user_id,user.email)
+            return {access_token:await this.signToken(user.user_id,user.email),
+                refresh_token:await this.signRefreshToken(user.user_id,user.email),
+            }
         }else{
             throw new ForbiddenException('Not Allowed To Login In This Role!')
         }
@@ -50,7 +52,10 @@ export class AuthService {
             throw error
         }
     }
-    async signToken(id:number,email:string):Promise<{access_token:string}>{
+    async signUserRefreshToken(user_id:number,email:string){
+        return {refresh_token:await this.signRefreshToken(user_id,email)}
+    }
+    private async signToken(id:number,email:string):Promise<string>{
         const payload={
             sub:id,
             email
@@ -59,6 +64,17 @@ export class AuthService {
         const token=await this.jwt.signAsync(payload,{
             expiresIn:'1h',secret:secret
         })
-        return {access_token:token}
+        return token
+    }
+    private async signRefreshToken(id:number,email:string):Promise<string>{
+        const payload={
+            sub:id,
+            email
+        }
+        const secret=this.config.get('REFRESH_SECRET')
+        const token=await this.jwt.signAsync(payload,{
+            expiresIn:'5h',secret:secret
+        })
+        return token
     }
 }

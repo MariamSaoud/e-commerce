@@ -36,7 +36,7 @@ export class ProductService {
         }
         }else{return await this.prismaService.product.delete({where:{product_id:product_id}})}
     }
-    async product_permissions(product_id:number,user_id:number){
+    private async product_permissions(product_id:number,user_id:number){
         let product=await this.prismaService.product.findUnique({where:{product_id:product_id}})
         let productOwner=product?.vendor_id
         if(productOwner!==user_id){
@@ -44,14 +44,18 @@ export class ProductService {
         }
         return true
     }
-    async changeAvailability(product_id:number,user_id:number){
+    async changeQuantity(product_id:number,user_id:number){
         let myPermissions=await this.product_permissions(product_id,user_id)
         let myProduct=await this.prismaService.product.findUnique({where:{product_id:product_id}})
         if(!myProduct){
             throw new NotFoundException('the product deleted previously!')
         }
-        if(myPermissions){
-            return await this.prismaService.product.update({where:{product_id:product_id},data:{availability:!myProduct.availability}})
+        if(myPermissions&&(!myProduct.availability)){
+            return await this.prismaService.product.update({where:{product_id:product_id},data:{quantity:++myProduct.quantity
+                ,availability:!myProduct.availability}})
+        }
+        else if(myPermissions&&(myProduct.availability)){
+            return await this.prismaService.product.update({where:{product_id:product_id},data:{quantity:++myProduct.quantity}})
         }
         else {
             throw new ForbiddenException('You Are Not The Product Owner!')
@@ -70,5 +74,31 @@ export class ProductService {
         return {data:await this.prismaService.product.findMany({skip:offset,take:limit}),
             pagination:pagination}
         }
+    }
+    async activateProduct(product_id:number){
+        let myProduct=await this.prismaService.product.findUnique({where:{product_id:product_id}})
+        if(!myProduct){
+            throw new NotFoundException('the product deleted previously!')
+        }
+        return await this.prismaService.product.update({where:{product_id:product_id},data:{is_deactivated:!myProduct.is_deactivated}})
+        }
+    async suspendProduct(product_id:number){
+        let myProduct=await this.prismaService.product.findUnique({where:{product_id:product_id}})
+        if(!myProduct){
+            throw new NotFoundException('the product deleted previously!')
+        }
+        return await this.prismaService.product.update({where:{product_id:product_id},data:{is_suspend:!myProduct.is_suspend}})
+        }
+    async getProduct(product_id:number){
+        let myProduct=await this.prismaService.product.findUnique({where:{product_id:product_id}})
+        if(!myProduct){
+            throw new NotFoundException('the product deleted previously!')
+        }
+        return myProduct
+    }
+    async getVendorProducts(page:number,limit:number){ //the pagination depends on products not vendors!
+        let offset=(page-1)*limit
+        return await this.prismaService.user
+        .findMany({where:{role:'VENDOR'},select:{user_id:true,first_name:true,middle_name:true,last_name:true,product:{take:limit,skip:offset}}})
     }
 }

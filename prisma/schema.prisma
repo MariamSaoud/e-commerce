@@ -9,7 +9,7 @@ datasource db {
 
 model cart {
   cart_id       Int             @id @default(autoincrement())
-  is_ordered    Boolean
+  is_ordered    Boolean         @default(false)
   user_id       Int
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
@@ -27,6 +27,7 @@ model cart_products {
   product_id       Int
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  quantity         Int      @default(1)
   cart             cart     @relation(fields: [cart_id], references: [cart_id], onDelete: Cascade, map: "Cart_products_cart_id_fkey")
   product          product  @relation(fields: [product_id], references: [product_id], onDelete: Cascade, map: "Cart_products_product_id_fkey")
 
@@ -59,8 +60,8 @@ model comment {
 model order {
   order_id       Int          @id @default(autoincrement())
   status         order_status @default(PENDING)
-  sending_date   DateTime
-  receiving_date DateTime
+  sending_date   DateTime?
+  receiving_date DateTime?
   total_price    Decimal
   cart_id        Int
   createdAt      DateTime     @default(now())
@@ -83,6 +84,8 @@ model product {
   category_id    Int
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
+  is_deactivated Boolean?         @default(false)
+  is_suspend     Boolean?         @default(false)
   cart_products  cart_products[]
   comment        comment[]
   category       category         @relation(fields: [category_id], references: [category_id], onDelete: Cascade, map: "Product_category_id_fkey")
