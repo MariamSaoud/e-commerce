@@ -101,14 +101,18 @@ export class ProductService {
         return await this.prismaService.user
         .findMany({where:{role:'VENDOR'},select:{user_id:true,first_name:true,middle_name:true,last_name:true,product:{take:limit,skip:offset}}})
     }
-    async search(category_id:number|undefined,search:string|undefined){
+    async search(category_id:number|undefined,search:string|undefined,page:number,limit:number){
+        let offset=(page-1)*limit
         let query={}
+        console.log(search,category_id)
         if(category_id!==undefined){
             query={... query,category_id:category_id}
         }
         if(search!==undefined){
             query={... query,name:{contains:search}}
         }
-        return await this.prismaService.product.findMany({where:query})
+        let total=Math.ceil((await this.prismaService.product.count({where:query}))/limit)
+        let pagination={page:page,limit:limit,numberOfPages:total}
+        return {data:await this.prismaService.product.findMany({where:query,take:limit,skip:offset}),pagination:pagination}
     }
 }

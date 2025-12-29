@@ -64,14 +64,13 @@ export class ProductController {
         return this.productService.getVendorProducts(page,limit)
     }
     @Get('public')
-    search(@Query('category_id',new ParseIntPipe({optional:true})) category_id:number|undefined,@Query('search') search:string|undefined){
-        return this.productService.search(category_id,search)
+    search(@Query('category_id',new ParseIntPipe({optional:true})) category_id:number|undefined,@Query('search') search:string|undefined,@Query('page',ParseIntPipe) page:number,@Query('limit',ParseIntPipe) limit:number){
+        return this.productService.search(category_id,search,page,limit)
     }
     @Get(':product_id')
     getProduct(@Param('product_id',ParseIntPipe) product_id:number){
         return this.productService.getProduct(product_id)
     }
     //upload images for their product  --vendor privilege
-    //search product --public
     //swagger documentation!
 }
