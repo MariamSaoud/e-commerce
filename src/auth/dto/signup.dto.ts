@@ -46,7 +46,7 @@ export class SignupDto {
   mobile_number: string;
 }
 export enum ROLE {
-  ADMIN,
-  USER,
-  VENDOR,
+  ADMIN = 'ADMIN',
+  USER = 'USER',
+  VENDOR = 'VENDOR',
 }

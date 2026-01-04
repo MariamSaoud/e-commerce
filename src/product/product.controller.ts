@@ -124,6 +124,4 @@ export class ProductController {
   getProduct(@Param('product_id', ParseIntPipe) product_id: number) {
     return this.productService.getProduct(product_id);
   }
-  //upload images for their product  --vendor privilege
-  //swagger documentation!
 }
