@@ -1,7 +1,12 @@
-import { IsOptional, IsString } from "class-validator";
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString } from 'class-validator';
 
-export class updateCategoryDto{
-    @IsOptional()
-    @IsString()
-    name:string
+export class updateCategoryDto {
+  @ApiPropertyOptional({
+    description: 'category name',
+    example: 'CHOCOLATES',
+  })
+  @IsOptional()
+  @IsString()
+  name: string;
 }

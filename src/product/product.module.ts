@@ -4,6 +4,6 @@ import { ProductService } from './product.service.js';
 
 @Module({
   controllers: [ProductController],
-  providers: [ProductService]
+  providers: [ProductService],
 })
 export class ProductModule {}

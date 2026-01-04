@@ -1,11 +1,20 @@
-import { IsOptional, IsString } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString } from 'class-validator';
 
-export class AddComment{
-    @IsString()
-    comment:string
+export class AddComment {
+  @ApiProperty({
+    description: 'comment content',
+    example: 'BUENNO is the best',
+  })
+  @IsString()
+  comment: string;
 }
-export class EditComment{
-    @IsString()
-    @IsOptional()
-    comment:string
+export class EditComment {
+  @ApiPropertyOptional({
+    description: 'comment content',
+    example: 'BUENNO is the best',
+  })
+  @IsString()
+  @IsOptional()
+  comment: string;
 }

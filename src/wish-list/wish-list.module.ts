@@ -4,6 +4,6 @@ import { WishListService } from './wish-list.service.js';
 
 @Module({
   controllers: [WishListController],
-  providers: [WishListService]
+  providers: [WishListService],
 })
 export class WishListModule {}

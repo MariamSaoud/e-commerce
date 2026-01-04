@@ -9,9 +9,22 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { WishListModule } from './wish-list/wish-list.module.js';
 import { CartModule } from './cart/cart.module.js';
 import { OrderModule } from './order/order.module.js';
+import { FileModule } from './file/file.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({isGlobal:true}),AuthModule, PrismaModule, UserModule, ProductModule, CommentsModule, CategoriesModule, WishListModule, CartModule, OrderModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    AuthModule,
+    PrismaModule,
+    UserModule,
+    ProductModule,
+    CommentsModule,
+    CategoriesModule,
+    WishListModule,
+    CartModule,
+    OrderModule,
+    FileModule,
+  ],
   controllers: [],
   providers: [],
 })
