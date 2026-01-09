@@ -16,19 +16,19 @@ export class AuthService {
   async signUp<T extends ROLE>(dto: SignupDto, role: T) {
     try {
       dto.password = await argon.hash(dto.password);
-      if (role == 'ADMIN') {
+      if (role == ROLE.ADMIN) {
         return await this.prismaService.user.create({
           data: { role: ROLE.ADMIN, ...dto },
           omit: { password: true },
         });
-      } else if (role == 'USER') {
+      } else if (role == ROLE.USER) {
         return await this.prismaService.user.create({
           data: { role: ROLE.USER, ...dto },
           omit: { password: true },
         });
       } else {
         return await this.prismaService.user.create({
-          data: { role: ROLE.VENDOR, ...dto },
+          data: { role: ROLE.VENDOR, is_suspend: true, ...dto },
           omit: { password: true },
         });
       }
@@ -52,9 +52,9 @@ export class AuthService {
         throw new ForbiddenException('Password Incorrect!');
       }
       if (
-        (role == 'ADMIN' && user.role == 'ADMIN') ||
-        (role == 'USER' && user.role == 'USER') ||
-        (role == 'VENDOR' && user.role == 'VENDOR')
+        (role == ROLE.ADMIN && user.role == 'ADMIN') ||
+        (role == ROLE.USER && user.role == 'USER') ||
+        (role == ROLE.VENDOR && user.role == 'VENDOR')
       ) {
         return {
           access_token: await this.signToken(user.user_id, user.email),

@@ -70,7 +70,11 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsI
 ###
 GET {{hostName}}/users
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjU5OTM0NTMsImV4cCI6MTc2NTk5NzA1M30.sRHDTVAgKUkQKFk0mISsaX6oJ54ITXc4LubyZSsgemY
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY5MjExMjgsImV4cCI6MTc2NjkyNDcyOH0.cE-P2iLFCn4ki-t8uDLPsIF8fUFYlVka9F5bSyCnBk8
+###
+GET {{hostName}}/users/admin/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3Njc5NjkwMTcsImV4cCI6MTc2Nzk3MjYxN30.hR_yP5PpIjce0sYkwekfq4dhhc10QdAroVHFSIWJJs0
 ###
 PATCH {{hostName}}/users/1
 Content-Type: application/json
@@ -130,9 +134,13 @@ DELETE {{hostName}}/products/1
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
 ###
-PATCH {{hostName}}/products/quantity/2      
+PATCH {{hostName}}/products/quantity/1      
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3Njc5NzE1ODksImV4cCI6MTc2Nzk3NTE4OX0.weAuNLv6b3TneiCB7a1W3JvkHOYscPadQa4Pe-4ALVc
+
+{
+    "quantity":2
+}
 ###
 GET {{hostName}}/products/vendor?page=1&limit=2
 Content-Type: application/json
@@ -208,7 +216,8 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsI
 ###
 GET {{hostName}}/products/vendor-public?page=1&limit=1
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY4NDQyMjQsImV4cCI6MTc2Njg0NzgyNH0.fkeoQI1MiOCBx1rC80Z5fextc7lmUcgY950en3sHvhg
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3Njc5NjkwMTcsImV4cCI6MTc2Nzk3MjYxN30.hR_yP5PpIjce0sYkwekfq4dhhc10QdAroVHFSIWJJs0
+
 ###
 POST {{hostName}}/carts/3
 Content-Type: application/json
@@ -251,9 +260,9 @@ PATCH {{hostName}}/orders/cancel/5
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
 ###
-PATCH {{hostName}}/orders/confirm/5
+PATCH {{hostName}}/orders/confirm/2
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2Njg1MDIzNCwiZXhwIjoxNzY2ODUzODM0fQ.L43VjNckW2T6eP-KWq2hffcIWR1BBWG7YRkehJFxtZQ
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3Njc5NjkwMTcsImV4cCI6MTc2Nzk3MjYxN30.hR_yP5PpIjce0sYkwekfq4dhhc10QdAroVHFSIWJJs0
 ###
 GET {{hostName}}/orders?page=1&limit=1
 Content-Type: application/json
@@ -274,4 +283,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsI
 GET {{hostName}}/products/public?category_id=2&search=PO&page=3&limit=1
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY5MjExMjgsImV4cCI6MTc2NjkyNDcyOH0.cE-P2iLFCn4ki-t8uDLPsIF8fUFYlVka9F5bSyCnBk8
+###
+PATCH {{hostName}}/users/approve/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3Njc5NjkwMTcsImV4cCI6MTc2Nzk3MjYxN30.hR_yP5PpIjce0sYkwekfq4dhhc10QdAroVHFSIWJJs0
 ###

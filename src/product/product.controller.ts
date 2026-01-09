@@ -18,6 +18,7 @@ import { ProductService } from './product.service.js';
 import { addProductDto } from './dto/addProduct.dto.js';
 import { GetUser } from '../auth/decorators/getUser.decorator.js';
 import { updateProductDto } from './dto/updateProduct.dto.js';
+import { QuantityDto } from '../cart/dto/QuantityDto.js';
 
 @Controller('products')
 export class ProductController {
@@ -68,25 +69,24 @@ export class ProductController {
   ) {
     return this.productService.deleteProductDetails(product_id, user_id, role);
   }
-  @Patch('quantity/:product_id') //increase one
+  @Patch('quantity/:product_id') //increase quantity
   @Roles(ROLE.VENDOR)
   @UseGuards(JwtGuard, RolesGuard)
   increaseQuantity(
     @Param('product_id', ParseIntPipe) product_id: number,
     @GetUser('user_id') user_id: number,
+    @Body() quantity: QuantityDto,
   ) {
-    return this.productService.changeQuantity(product_id, user_id);
+    return this.productService.changeQuantity(product_id, user_id, quantity);
   }
   @Get('vendor')
   @Roles(ROLE.VENDOR, ROLE.ADMIN)
   @UseGuards(JwtGuard, RolesGuard)
   readMyProducts(
-    @GetUser('user_id') user_id: number,
     @Query('limit', ParseIntPipe) limit: number,
     @Query('page', ParseIntPipe) page: number,
-    @GetUser('role') role: string,
   ) {
-    return this.productService.readMyProducts(user_id, role, page, limit);
+    return this.productService.readMyProducts(page, limit);
   }
   @Patch('activate/:product_id')
   @Roles(ROLE.ADMIN)
@@ -105,7 +105,6 @@ export class ProductController {
   @Get('vendor-public')
   getVendorProducts(
     @Query('page', ParseIntPipe) page: number,
-    @GetUser('role') role: string,
     @Query('limit', ParseIntPipe) limit: number,
   ) {
     return this.productService.getVendorProducts(page, limit);

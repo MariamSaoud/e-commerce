@@ -26,6 +26,8 @@ export class OrderController {
   ) {
     return this.orderService.cancelOrder(order_id, user_id);
   }
+  @Roles(ROLE.ADMIN)
+  @UseGuards(JwtGuard, RolesGuard)
   @Patch('confirm/:order_id')
   confirmOrder(@Param('order_id', ParseIntPipe) order_id: number) {
     return this.orderService.confirmOrder(order_id);
@@ -49,5 +51,11 @@ export class OrderController {
   ) {
     //admin
     return this.orderService.orders(page, limit);
+  }
+  @Patch(':order_id')
+  @Roles(ROLE.ADMIN)
+  @UseGuards(JwtGuard, RolesGuard)
+  receiveOrder(@Param('order_id', ParseIntPipe) order_id: number) {
+    return this.orderService.receiveOrder(order_id);
   }
 }

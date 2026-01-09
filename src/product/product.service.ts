@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { addProductDto } from './dto/addProduct.dto.js';
+import { QuantityDto } from 'src/cart/dto/QuantityDto.js';
 
 @Injectable()
 export class ProductService {
@@ -73,7 +74,11 @@ export class ProductService {
     }
     return true;
   }
-  async changeQuantity(product_id: number, user_id: number) {
+  async changeQuantity(
+    product_id: number,
+    user_id: number,
+    quantity: QuantityDto,
+  ) {
     const myPermissions = await this.product_permissions(product_id, user_id);
     const myProduct = await this.prismaService.product.findUnique({
       where: { product_id: product_id },
@@ -85,54 +90,30 @@ export class ProductService {
       return await this.prismaService.product.update({
         where: { product_id: product_id },
         data: {
-          quantity: ++myProduct.quantity,
+          quantity: quantity.quantity + myProduct.quantity,
           availability: !myProduct.availability,
         },
       });
     } else if (myPermissions && myProduct.availability) {
       return await this.prismaService.product.update({
         where: { product_id: product_id },
-        data: { quantity: ++myProduct.quantity },
+        data: { quantity: quantity.quantity + myProduct.quantity },
       });
     } else {
       throw new ForbiddenException('You Are Not The Product Owner!');
     }
   }
-  async readMyProducts(
-    user_id: number,
-    role: string,
-    page: number,
-    limit: number,
-  ) {
+  async readMyProducts(page: number, limit: number) {
     const offset = (page - 1) * limit;
-    if (role == 'VENDOR') {
-      const total = Math.ceil(
-        (await this.prismaService.product.count({
-          where: { user: { user_id: user_id } },
-        })) / limit,
-      );
-      const pagination = { page: page, limit: limit, numberOfPages: total };
-      return {
-        data: await this.prismaService.product.findMany({
-          where: { user: { user_id: user_id } },
-          skip: offset,
-          take: limit,
-        }),
-        pagination: pagination,
-      };
-    } else {
-      const total = Math.ceil(
-        (await this.prismaService.product.count()) / limit,
-      );
-      const pagination = { page: page, limit: limit, numberOfPages: total };
-      return {
-        data: await this.prismaService.product.findMany({
-          skip: offset,
-          take: limit,
-        }),
-        pagination: pagination,
-      };
-    }
+    const total = Math.ceil((await this.prismaService.product.count()) / limit);
+    const pagination = { page: page, limit: limit, numberOfPages: total };
+    return {
+      data: await this.prismaService.product.findMany({
+        skip: offset,
+        take: limit,
+      }),
+      pagination: pagination,
+    };
   }
   async activateProduct(product_id: number) {
     const myProduct = await this.prismaService.product.findUnique({
@@ -170,16 +151,26 @@ export class ProductService {
   async getVendorProducts(page: number, limit: number) {
     //the pagination depends on products not vendors!
     const offset = (page - 1) * limit;
-    return await this.prismaService.user.findMany({
-      where: { role: 'VENDOR' },
-      select: {
-        user_id: true,
-        first_name: true,
-        middle_name: true,
-        last_name: true,
-        product: { take: limit, skip: offset },
-      },
-    });
+    const pagination = {
+      page: page,
+      limit: limit,
+      total:
+        (await this.prismaService.user.count({ where: { role: 'VENDOR' } })) /
+        limit,
+    };
+    return {
+      data: await this.prismaService.user.findMany({
+        where: { role: 'VENDOR' },
+        select: {
+          user_id: true,
+          first_name: true,
+          middle_name: true,
+          last_name: true,
+          product: { take: limit, skip: offset },
+        },
+      }),
+      pagination: pagination,
+    };
   }
   async search(
     category_id: number | undefined,

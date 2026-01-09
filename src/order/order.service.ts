@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
@@ -15,22 +19,43 @@ export class OrderService {
     }
   }
   async confirmOrder(order_id: number) {
-    const myOrder = await this.prismaService.order.update({
+    let showMyOrder= await this.prismaService.order.findUniqueOrThrow({
       where: { order_id: order_id },
-      data: { status: 'CONFIRMED' },
     });
     const myProducts = await this.prismaService.cart_products.findMany({
-      where: { cart_id: myOrder.cart_id },
+      where: { cart_id: showMyOrder!.cart_id },
     });
+    // first check only before update! 
     // eslint-disable-next-line @typescript-eslint/no-misused-promises
+    let ordered=true
     myProducts.forEach(async (e) => {
       const existedProduct = await this.prismaService.product.findUnique({
         where: { product_id: e.product_id },
       });
-      await this.prismaService.product.update({
+      if (existedProduct!.quantity >= e.quantity) {
+        ordered=true
+      } else {
+        ordered=false
+        throw new NotFoundException(
+          `Problem where order confirmed that we have only ${existedProduct!.quantity} from ${existedProduct!.name}`,
+        );
+      }
+    });
+    //all here so we can update
+    if(ordered){
+      myProducts.forEach(async (e) => {
+      const existedProduct = await this.prismaService.product.findUnique({
         where: { product_id: e.product_id },
-        data: { quantity: existedProduct!.quantity - e.quantity },
       });
+      await this.prismaService.product.update({
+          where: { product_id: e.product_id },
+          data: { quantity: existedProduct!.quantity - e.quantity },
+        });
+    });
+    }
+    const myOrder = await this.prismaService.order.update({
+      where: { order_id: order_id },
+      data: { status: 'CONFIRMED' },
     });
     return myOrder;
   }
@@ -108,5 +133,11 @@ export class OrderService {
       return true;
     }
     return false;
+  }
+  async receiveOrder(order_id: number) {
+    return this.prismaService.order.update({
+      where: { order_id: order_id },
+      data: { status: 'RECEIVED' },
+    });
   }
 }

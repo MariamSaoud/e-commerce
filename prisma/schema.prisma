@@ -145,6 +145,7 @@ enum order_status {
   PENDING
   CANCELED
   CONFIRMED
+  RECEIVED
 }
 
 enum user_role {

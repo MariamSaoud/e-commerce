@@ -24,6 +24,9 @@ export class UserController {
   @Get()
   @UseGuards(JwtGuard, CanManage)
   getProfile(@GetUser() user: user) {
+    if (user.role == 'VENDOR') {
+      return this.userService.vendorProfile(user.user_id);
+    }
     return user;
   }
   @Patch()
@@ -43,6 +46,12 @@ export class UserController {
   ) {
     return this.userService.showAllUsers(limit, page);
   }
+  @Get('admin/:user_id')
+  @Roles(ROLE.ADMIN)
+  @UseGuards(JwtGuard, RolesGuard, CanManage)
+  vendorProfile(@Param('user_id', ParseIntPipe) user_id: number) {
+    return this.userService.vendorProfile(user_id);
+  }
   @Patch('block/:user_id') //toggle
   @Roles(ROLE.ADMIN)
   @UseGuards(JwtGuard, RolesGuard, CanManage)
@@ -54,5 +63,11 @@ export class UserController {
   @UseGuards(JwtGuard, RolesGuard, CanManage)
   suspendUser(@Param('user_id', ParseIntPipe) user_id: number) {
     return this.userService.suspendUser(user_id);
+  }
+  @Patch('approve/:user_id')
+  @Roles(ROLE.ADMIN)
+  @UseGuards(JwtGuard, RolesGuard, CanManage)
+  approveVendor(@Param('user_id', ParseIntPipe) user_id: number) {
+    return this.userService.approveVendor(user_id);
   }
 }
