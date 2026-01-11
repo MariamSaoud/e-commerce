@@ -1,0 +1,21 @@
+services:
+  nest_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nest_app_container
+    ports: 
+      - "5555:5555"
+    env_file:
+      - .env
+    depends_on:
+      - db
+  db:
+    image: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: example
+    volumes:
+      - mysql-db:/var/lib/mysql
+volumes:
+    mysql-db:

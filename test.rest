@@ -116,18 +116,18 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsI
   "quantity":7
 }
 ###
-PATCH {{hostName}}/products/5
+PATCH {{hostName}}/products/1
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjgxMjgwMzgsImV4cCI6MTc2ODEzMTYzOH0.6kfl6y4TYrf8fmvd93D6u4tGaPpDdN5S0guaHf4NdfY
 
 {
-    "name":"Potato Chips",    
-  "description":"potato chips isn't safe for children under 5 years", 
-  "availability":true,
+  "name":"Potato Chips",    
+  "description":"Potato chips isn't safe for children under 5 years", 
   "barcode":"01010000000001",  
   "price":3.0,         
   "notes":"keep it from children under 5 years and from dirty", 
-  "quantity":7
+  "category_id":1,
+  "quantity":3
 }
 ###
 DELETE {{hostName}}/products/1

@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class updateProductDto {
   @ApiPropertyOptional({
@@ -12,13 +12,6 @@ export class updateProductDto {
   @IsString()
   @IsOptional()
   description: string;
-  @ApiPropertyOptional({
-    description: 'have you got it now to sell?',
-    example: true,
-  })
-  @IsBoolean()
-  @IsOptional()
-  availability: boolean;
   @ApiPropertyOptional({
     description: 'enter barcode for your product',
     example: '123453528192878903',
@@ -43,4 +36,7 @@ export class updateProductDto {
   @IsNumber()
   @IsOptional()
   quantity: number;
+  @IsNumber()
+  @IsOptional()
+  category_id: number;
 }

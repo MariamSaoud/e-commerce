@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { addProductDto } from './dto/addProduct.dto.js';
 import { QuantityDto } from 'src/cart/dto/QuantityDto.js';
+import { updateProductDto } from './dto/updateProduct.dto.js';
 
 @Injectable()
 export class ProductService {
@@ -16,7 +17,7 @@ export class ProductService {
     });
   }
   async updateProductDetails(
-    dto: addProductDto,
+    dto: updateProductDto,
     product_id: number,
     user_id: number,
     role: string,
@@ -24,18 +25,72 @@ export class ProductService {
     if (role == 'VENDOR') {
       const myPermissions = await this.product_permissions(product_id, user_id);
       if (myPermissions) {
-        return await this.prismaService.product.update({
+        const myProduct = await this.prismaService.product.update({
           where: { product_id: product_id },
-          data: { ...dto },
+          data: {
+            name: dto.name,
+            barcode: dto.barcode,
+            description: dto.description,
+            notes: dto.notes,
+            price: dto.price,
+            category_id: dto.category_id,
+          },
         });
+        if (dto.quantity) {
+          if (myProduct.availability) {
+            return await this.prismaService.product.update({
+              where: { product_id: product_id },
+              data: {
+                quantity: myProduct.quantity + dto.quantity,
+              },
+            });
+          } else {
+            return await this.prismaService.product.update({
+              where: { product_id: product_id },
+              data: {
+                availability: true,
+                quantity: myProduct.quantity + dto.quantity,
+              },
+            });
+          }
+        } else {
+          return myProduct;
+        }
       } else {
         throw new ForbiddenException('You Are Not The Product Owner!');
       }
     } else {
-      return await this.prismaService.product.update({
+      const myProduct = await this.prismaService.product.update({
         where: { product_id: product_id },
-        data: { ...dto },
+        data: {
+          name: dto.name,
+          barcode: dto.barcode,
+          description: dto.description,
+          notes: dto.notes,
+          price: dto.price,
+          category_id: dto.category_id,
+        },
       });
+      if (dto.quantity) {
+        if (myProduct.availability) {
+          return await this.prismaService.product.update({
+            where: { product_id: product_id },
+            data: {
+              quantity: myProduct.quantity + dto.quantity,
+            },
+          });
+        } else {
+          return await this.prismaService.product.update({
+            where: { product_id: product_id },
+            data: {
+              availability: true,
+              quantity: myProduct.quantity + dto.quantity,
+            },
+          });
+        }
+      } else {
+        return myProduct;
+      }
     }
   }
   async deleteProductDetails(
