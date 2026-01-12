@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: nest_app_container
+    image: mariameliassaoud/e-commerce
     ports: 
       - "5555:5555"
     env_file:
