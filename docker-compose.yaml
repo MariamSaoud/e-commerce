@@ -7,20 +7,22 @@ services:
     image: mariameliassaoud/e-commerce
     ports: 
       - "5555:5555"
+    # environment:
+    #   - DATABASE_URL=mysql://root:example@db:3306/e-commerce
     env_file:
       - .env
-    deploy:
-      replicas: 4
-      resources:
-        limits:
-          cpus: '0.50'
-          memory: 50M
-      update_config:
-        parallelism: 2
-        delay: 10s
-      restart_policy:
-        condition: on-failure
-        delay: 5s
+    # deploy:
+    #   replicas: 2
+    #   resources:
+    #     limits:
+    #       cpus: '0.50'
+    #       memory: 300M
+    #   update_config:
+    #     parallelism: 1
+    #     delay: 10s
+    #   restart_policy:
+    #     condition: on-failure
+    #     delay: 5s
     depends_on:
       - db
   db:
