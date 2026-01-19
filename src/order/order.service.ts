@@ -142,4 +142,16 @@ export class OrderService {
       data: { status: 'RECEIVED', receiving_date: new Date() },
     });
   }
+  async orderStatistics() {
+    const pendingOrders = await this.prismaService.order.findMany({
+      where: { status: 'PENDING' },
+    });
+    const confirmedOrders = await this.prismaService.order.findMany({
+      where: { status: 'CONFIRMED' },
+    });
+    const receivedOrders = await this.prismaService.order.findMany({
+      where: { status: 'RECEIVED' },
+    });
+    return { pendingOrders, confirmedOrders, receivedOrders };
+  }
 }

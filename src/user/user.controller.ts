@@ -70,4 +70,10 @@ export class UserController {
   approveVendor(@Param('user_id', ParseIntPipe) user_id: number) {
     return this.userService.approveVendor(user_id);
   }
+  @Get('statistics')
+  @Roles(ROLE.ADMIN)
+  @UseGuards(JwtGuard, RolesGuard)
+  usersInApp() {
+    return this.userService.usersInApp();
+  }
 }

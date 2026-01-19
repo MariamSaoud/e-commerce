@@ -297,3 +297,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsI
 {
     "amount":45
 }
+###
+GET {{hostName}}/users/statistics
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2ODgxNjYxOSwiZXhwIjoxNzY4ODIwMjE5fQ.aoYBwwX_sGekr9veTHLapPphqZ_SbwcJS7s86FEGMoY

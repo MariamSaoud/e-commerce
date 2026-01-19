@@ -58,4 +58,10 @@ export class OrderController {
   receiveOrder(@Param('order_id', ParseIntPipe) order_id: number) {
     return this.orderService.receiveOrder(order_id);
   }
+  @Get()
+  @Roles(ROLE.ADMIN)
+  @UseGuards(JwtGuard, RolesGuard)
+  orderStatistics() {
+    return this.orderService.orderStatistics();
+  }
 }
