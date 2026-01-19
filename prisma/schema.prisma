@@ -141,6 +141,19 @@ model wish_list {
   @@index([user_id], map: "Wish_list_user_id_fkey")
 }
 
+model payment {
+  payment_id  Int            @id @default(autoincrement())
+  order_id    Int
+  user_id     Int
+  paid_amount Decimal
+  method      payment_method @default(CASH)
+}
+
+enum payment_method {
+  CASH
+  CREDIT
+}
+
 enum order_status {
   PENDING
   CANCELED

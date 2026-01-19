@@ -64,9 +64,12 @@ Content-Type: application/json
     "password":"1234"
 }
 ###
-POST {{hostName}}/auth/refresh/1
+POST {{hostName}}/auth/refresh
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjUsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2NjgzNDQ3NiwiZXhwIjoxNzY2ODUyNDc2fQ.sv1c6r_ySYIJrE84EAZaaABqzwNYQLfVgM11sOYkyAo
+
+{
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3Njg1OTgzMDksImV4cCI6MTc2ODYxNjMwOX0.MxVGv_boQRPZaM6g3WSMMGUHEonHGsgZfiqjrqSmq0I"
+}
 ###
 GET {{hostName}}/users
 Content-Type: application/json
@@ -202,9 +205,9 @@ GET {{hostName}}/categories?page=1&limit=2
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTY4MzMsImV4cCI6MTc2NjI2MDQzM30.VqRBhyYztF2aRWruwHeKI6P9-0KL-Rrf3dLuwNT8zV8
 ###
-DELETE {{hostName}}/categories/4
+DELETE {{hostName}}/categories/1
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTY4MzMsImV4cCI6MTc2NjI2MDQzM30.VqRBhyYztF2aRWruwHeKI6P9-0KL-Rrf3dLuwNT8zV8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3Njg1OTgzMjYsImV4cCI6MTc2ODYwMTkyNn0.r0F0jncVI5a2MLi67kRUcOdv_vGQ0iSs9KeBx8S3v_c
 ###
 POST {{hostName}}/wish-list/3
 Content-Type: application/json
@@ -287,3 +290,10 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsI
 PATCH {{hostName}}/users/approve/1
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3Njc5NjkwMTcsImV4cCI6MTc2Nzk3MjYxN30.hR_yP5PpIjce0sYkwekfq4dhhc10QdAroVHFSIWJJs0
 ###
+POST {{hostName}}/payment/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5TnV0ZWxsYS5zYW91ZDE5QGdtYWlsLmNvbSIsImlhdCI6MTc2ODgxNjYxOSwiZXhwIjoxNzY4ODIwMjE5fQ.aoYBwwX_sGekr9veTHLapPphqZ_SbwcJS7s86FEGMoY
+
+{
+    "amount":45
+}

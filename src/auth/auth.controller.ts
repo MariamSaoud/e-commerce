@@ -2,7 +2,7 @@ import { Body, Controller, Post } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { ROLE, SignupDto } from './dto/signup.dto.js';
 import { SignInDto } from './dto/signin.dto.js';
-import { GetUser } from './decorators/getUser.decorator.js';
+import { refreshTokenDto } from './dto/refresh.dto.js';
 @Controller('auth')
 export class AuthController {
   constructor(private authServices: AuthService) {}
@@ -30,11 +30,8 @@ export class AuthController {
   userSignIn(@Body() dto: SignInDto) {
     return this.authServices.signIn<ROLE.USER>(dto, ROLE.USER);
   }
-  @Post('refresh/:user_id')
-  refreshToken(
-    @GetUser('user_id') user_id: number,
-    @GetUser('email') email: string,
-  ) {
-    return this.authServices.signUserRefreshToken(user_id, email);
+  @Post('refresh')
+  refreshToken(@Body() refreshToken: refreshTokenDto) {
+    return this.authServices.signUserRefreshToken(refreshToken);
   }
 }

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ROLE, SignupDto } from './dto/signup.dto.js';
@@ -6,6 +7,7 @@ import { SignInDto } from './dto/signin.dto.js';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/client';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { refreshTokenDto } from './dto/refresh.dto.js';
 @Injectable()
 export class AuthService {
   constructor(
@@ -73,8 +75,18 @@ export class AuthService {
       throw error;
     }
   }
-  async signUserRefreshToken(user_id: number, email: string) {
-    return { refresh_token: await this.signRefreshToken(user_id, email) };
+  async signUserRefreshToken(refresh_token: refreshTokenDto) {
+    const myRefreshToken = refresh_token.refresh_token;
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    const myDecodedRefreshToken = await this.jwt.decode(myRefreshToken);
+    return {
+      access_token: await this.signToken(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        myDecodedRefreshToken.sub,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        myDecodedRefreshToken.email,
+      ),
+    };
   }
   private async signToken(id: number, email: string): Promise<string> {
     const payload = {

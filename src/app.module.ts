@@ -10,6 +10,7 @@ import { WishListModule } from './wish-list/wish-list.module.js';
 import { CartModule } from './cart/cart.module.js';
 import { OrderModule } from './order/order.module.js';
 import { FileModule } from './file/file.module.js';
+import { PaymentModule } from './payment/payment.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { FileModule } from './file/file.module.js';
     CartModule,
     OrderModule,
     FileModule,
+    PaymentModule,
   ],
   controllers: [],
   providers: [],

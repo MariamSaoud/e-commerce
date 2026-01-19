@@ -152,35 +152,6 @@ export class CartService {
       pagination: pagination,
     };
   }
-  async unOrderedCarts(user_id: number, page: number, limit: number) {
-    const offset = (page - 1) * limit;
-    const pagination = {
-      page: page,
-      limit: limit,
-      numberOfPages: Math.ceil(
-        (await this.prismaService.cart.count({
-          where: { user_id: user_id, is_ordered: false },
-        })) / limit,
-      ),
-    };
-    return {
-      data: await this.prismaService.cart.findMany({
-        where: { user_id: user_id, is_ordered: false },
-        include: {
-          cart_products: {
-            select: {
-              product: {
-                select: { product_id: true, name: true, category: true },
-              },
-            },
-          },
-        },
-        take: limit,
-        skip: offset,
-      }),
-      pagination: pagination,
-    };
-  }
   async AllCarts(page: number, limit: number) {
     const offset = (page - 1) * limit;
     const pagination = {

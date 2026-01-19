@@ -48,7 +48,7 @@ export class UserController {
   }
   @Get('admin/:user_id')
   @Roles(ROLE.ADMIN)
-  @UseGuards(JwtGuard, RolesGuard, CanManage)
+  @UseGuards(JwtGuard, RolesGuard, CanManage) //check for user role
   vendorProfile(@Param('user_id', ParseIntPipe) user_id: number) {
     return this.userService.vendorProfile(user_id);
   }

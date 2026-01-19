@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { EditProfileDto } from './dto/editProfile.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -50,6 +50,9 @@ export class UserService {
       include: { product: true },
       omit: { password: true },
     });
+    if (data?.role !== 'VENDOR') {
+      throw new BadRequestException('This Id Is Not For Vendor!');
+    }
     const orders = await this.prismaService.order.findMany({
       where: { OR: [{ status: 'CONFIRMED' }, { status: 'RECEIVED' }] },
     });

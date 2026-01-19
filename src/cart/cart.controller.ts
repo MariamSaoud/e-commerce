@@ -66,16 +66,6 @@ export class CartController {
   ) {
     return this.cartService.showMyCarts(user_id, page, limit);
   }
-  @Get('not-ordered') //check for spelling!
-  @Roles(ROLE.USER)
-  @UseGuards(JwtGuard, RolesGuard)
-  unOrderedCarts(
-    @GetUser('user_id', ParseIntPipe) user_id: number,
-    @Query('limit', ParseIntPipe) limit: number,
-    @Query('page', ParseIntPipe) page: number,
-  ) {
-    return this.cartService.unOrderedCarts(user_id, page, limit);
-  }
   @Get('admin')
   @Roles(ROLE.ADMIN)
   @UseGuards(JwtGuard, RolesGuard)
