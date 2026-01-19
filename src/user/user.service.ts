@@ -67,17 +67,4 @@ export class UserService {
     });
     return { data: data, sellings: sellings._sum };
   }
-  async usersInApp() {
-    return await this.prismaService.user.findMany({
-      where: { role: 'USER' },
-      select: {
-        user_id: true,
-        first_name: true,
-        middle_name: true,
-        last_name: true,
-        comment: true,
-        cart: { select: { order: true } },
-      },
-    });
-  }
 }

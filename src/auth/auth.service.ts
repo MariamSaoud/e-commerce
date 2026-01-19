@@ -86,6 +86,12 @@ export class AuthService {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         myDecodedRefreshToken.email,
       ),
+      refresh_token: await this.signRefreshToken(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        myDecodedRefreshToken.sub,
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        myDecodedRefreshToken.Email,
+      ),
     };
   }
   private async signToken(id: number, email: string): Promise<string> {

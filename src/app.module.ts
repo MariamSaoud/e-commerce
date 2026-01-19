@@ -11,6 +11,7 @@ import { CartModule } from './cart/cart.module.js';
 import { OrderModule } from './order/order.module.js';
 import { FileModule } from './file/file.module.js';
 import { PaymentModule } from './payment/payment.module.js';
+import { StatisticsModule } from './statistics/statistics.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { PaymentModule } from './payment/payment.module.js';
     OrderModule,
     FileModule,
     PaymentModule,
+    StatisticsModule,
   ],
   controllers: [],
   providers: [],

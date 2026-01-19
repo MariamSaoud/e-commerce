@@ -7,12 +7,11 @@ export class PaymentService {
   constructor(private prismaService: PrismaService) {}
   async payForPrder(
     order_id: number,
-    user_id: number,
     amount: AmountDto,
     method: string = 'CASH',
   ) {
     const myOrderPayment = await this.prismaService.payment.findFirst({
-      where: { order_id: order_id, user_id: user_id },
+      where: { order_id: order_id },
     });
     if (myOrderPayment) {
       throw new BadRequestException('The Order Paid Previously!');
@@ -22,6 +21,11 @@ export class PaymentService {
     }
     const myOrder = await this.prismaService.order.findUniqueOrThrow({
       where: { order_id: order_id },
+      select: {
+        order_id: true,
+        total_price: true,
+        cart: { select: { user_id: true } },
+      },
     });
     const haveToPay = myOrder.total_price;
     if (
@@ -35,13 +39,28 @@ export class PaymentService {
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
       throw new BadRequestException(`You Cannot Pay More Than ${haveToPay}`);
     } else {
-      return await this.prismaService.payment.create({
-        data: {
-          order_id: order_id,
-          user_id: user_id,
-          paid_amount: parseFloat(amount.amount),
-        },
-      });
+      return {
+        data: this.prismaService
+          .$transaction(async (tx) => {
+            await tx.order.update({
+              where: { order_id: order_id },
+              data: { status: 'RECEIVED' },
+            });
+            return await tx.payment.create({
+              data: {
+                order_id: order_id,
+                user_id: myOrder.cart.user_id,
+                paid_amount: parseFloat(amount.amount),
+              },
+            });
+          })
+          .then(() => {
+            return 'paid successfully!';
+          })
+          .catch((e) => {
+            throw new Error(e);
+          }),
+      };
     }
   }
 }

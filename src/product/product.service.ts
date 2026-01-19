@@ -254,7 +254,4 @@ export class ProductService {
       pagination: pagination,
     };
   }
-  async countProducts() {
-    return { numberOdProducts: await this.prismaService.product.count() };
-  }
 }

@@ -123,10 +123,4 @@ export class ProductController {
   getProduct(@Param('product_id', ParseIntPipe) product_id: number) {
     return this.productService.getProduct(product_id);
   }
-  @Get('number')
-  @Roles(ROLE.ADMIN)
-  @UseGuards(JwtGuard, RolesGuard)
-  productCount() {
-    return this.productService.countProducts();
-  }
 }

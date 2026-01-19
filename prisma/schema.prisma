@@ -147,6 +147,8 @@ model payment {
   user_id     Int
   paid_amount Decimal
   method      payment_method @default(CASH)
+  createdAt   DateTime?      @default(now())
+  updatedAt   DateTime?      @updatedAt
 }
 
 enum payment_method {
