@@ -8,6 +8,9 @@ import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 export class PrismaService extends PrismaClient {
   constructor(config: ConfigService) {
     const adapter = new PrismaMariaDb(config.get('DATABASE_URL')!);
-    super({ adapter: adapter });
+    super({
+      adapter: adapter,
+      log: [{ emit: 'event', level: 'query' }],
+    });
   }
 }
