@@ -1,0 +1,25 @@
+diff --git a/node_modules/@lensjs/express/dist/index.js b/node_modules/@lensjs/express/dist/index.js
+index 03a7774..1158e7a 100644
+--- a/node_modules/@lensjs/express/dist/index.js
++++ b/node_modules/@lensjs/express/dist/index.js
+@@ -78,7 +78,19 @@ var ExpressAdapter = class extends LensAdapter {
+     this.app.get(new RegExp(`^/${spaRoute}(?!/api)(/.*)?$`), (req, res) => {
+       if (lensUtils.isStaticFile(req.path.split("/"))) {
+         const staticFile = lensUtils.stripBeforeAssetsPath(req.path).split(path.sep)[1];
+-        return res.sendFile(staticFile, { root: path.join(uiPath, "assets") });
++if (!staticFile || !uiPath) {
++    console.warn('[Lens Fix]: missing path, skipping file send');
++    return res.status(404).end();
++}
++
++const absoluteRoot = path.resolve(uiPath, "assets");
++return res.sendFile(staticFile, { root: absoluteRoot }, (err) => {
++    if (err) {
++        if (!res.headersSent) {
++            res.status(404).end();
++        }
++    }
++});
+       }
+       return res.sendFile("index.html", { root: uiPath });
+     });
