@@ -42,6 +42,7 @@ async function bootstrap() {
 
   //lens configurations
   const prismaInstance = app.get(PrismaService);
+  await prismaInstance.$connect();
   await lens({
     app,
     path: 'lens',
