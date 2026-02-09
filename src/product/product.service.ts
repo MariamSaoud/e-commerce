@@ -7,14 +7,24 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { addProductDto } from './dto/addProduct.dto.js';
 import { QuantityDto } from 'src/cart/dto/QuantityDto.js';
 import { updateProductDto } from './dto/updateProduct.dto.js';
+import { RedisService } from '../redis/redis.service.js';
 
 @Injectable()
 export class ProductService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(
+    private prismaService: PrismaService,
+    private redisClient: RedisService,
+  ) {}
   async addProduct(dto: addProductDto, category_id: number, user_id: number) {
-    return await this.prismaService.product.create({
+    const client = this.redisClient.getClient();
+    const product = await this.prismaService.product.create({
       data: { category_id: category_id, vendor_id: user_id, ...dto },
     });
+    await client.ZADD('products', {
+      score: product.product_id,
+      value: JSON.stringify(product),
+    });
+    return product;
   }
   async updateProductDetails(
     dto: updateProductDto,
@@ -159,14 +169,25 @@ export class ProductService {
     }
   }
   async readMyProducts(page: number, limit: number) {
+    const client = this.redisClient.getClient();
     const offset = (page - 1) * limit;
     const total = Math.ceil((await this.prismaService.product.count()) / limit);
     const pagination = { page: page, limit: limit, numberOfPages: total };
+
+    const mydata = await client.zRange('products', '-inf', '+inf', {
+      BY: 'SCORE',
+      LIMIT: {
+        offset: offset,
+        count: limit,
+      },
+    });
     return {
-      data: await this.prismaService.product.findMany({
-        skip: offset,
-        take: limit,
-      }),
+      // data: await this.prismaService.product.findMany({
+      //   skip: offset,
+      //   take: limit,
+      // }),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      data: mydata.map((item) => JSON.parse(item)),
       pagination: pagination,
     };
   }

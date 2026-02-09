@@ -12,6 +12,7 @@ import { OrderModule } from './order/order.module.js';
 import { FileModule } from './file/file.module.js';
 import { PaymentModule } from './payment/payment.module.js';
 import { StatisticsModule } from './statistics/statistics.module.js';
+import { RedisModule } from './redis/redis.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { StatisticsModule } from './statistics/statistics.module.js';
     FileModule,
     PaymentModule,
     StatisticsModule,
+    RedisModule,
   ],
   controllers: [],
   providers: [],

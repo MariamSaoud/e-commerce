@@ -12,4 +12,4 @@ RUN npm run build
 
 EXPOSE 5555
 
-CMD ["sh", "-c", "npx prisma db push && npm run start:dev"]
+CMD ["sh", "-c", "npx prisma generate && npx prisma db push && npm run start:dev"]

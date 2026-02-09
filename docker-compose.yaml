@@ -33,5 +33,10 @@ services:
       MYSQL_DATABASE: e_commerce
     volumes:
       - mysql-db:/var/lib/mysql
+  redis:
+    image: redis
+    volumes:
+      - redis-volume:/data
 volumes:
     mysql-db:
+    redis-volume:

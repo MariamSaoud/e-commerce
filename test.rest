@@ -91,17 +91,17 @@ GET {{hostName}}/users/all?limit=1&page=1
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYwNTU0MjcsImV4cCI6MTc2NjA1OTAyN30.QCzATjn2UHQ8wAw0Hym-Ti7Rkh4bDnAFRBAafpaWOZU
 ###
-POST {{hostName}}/products/2
+POST {{hostName}}/products/1
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTQxMTAsImV4cCI6MTc2NjI1NzcxMH0.XSfvlXJw5m616lmeqqIXTDUGigLQIlJiLS_vqTj6i4A
 
 {
-    "name":"Potato Chips",    
-  "description":"potato chips isn't safe for children under 5 years", 
+    "name":"Jello",    
+  "description":"jelli is safe for children under 5 years", 
   "availability":true,
-  "barcode":"000000000001",  
-  "price":3.5,         
-  "notes":"keep it from children and from dirty", 
+  "barcode":"110000100001",  
+  "price":0.5,         
+  "notes":"keep it from height temperature", 
   "quantity":7
 }
 ###
@@ -147,7 +147,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsI
 ###
 GET {{hostName}}/products/vendor?page=1&limit=2
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NzA2NDc0NDUsImV4cCI6MTc3MDY1MTA0NX0.U3wlh66gp95wnvYa7ZpYtP92htJavhXt3Qmqocy9DSA
 ###
 PATCH {{hostName}}/products/activate/2
 Content-Type: application/json

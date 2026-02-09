@@ -39,10 +39,9 @@ async function bootstrap() {
     jsonDocumentUrl: 'swagger/json',
   });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
-
+  app.init();
   //lens configurations
   const prismaInstance = app.get(PrismaService);
-  await prismaInstance.$connect();
   await lens({
     app,
     path: 'lens',
@@ -55,7 +54,6 @@ async function bootstrap() {
       }),
     },
   });
-  await app.init();
   await app.listen(process.env.PORT ?? 5555);
 }
 bootstrap();
