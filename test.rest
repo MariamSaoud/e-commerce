@@ -105,9 +105,9 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsI
   "quantity":7
 }
 ###
-POST {{hostName}}/products/admin/2?user_id=3
+POST {{hostName}}/products/admin/1?user_id=3
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjYyNTQxMTAsImV4cCI6MTc2NjI1NzcxMH0.XSfvlXJw5m616lmeqqIXTDUGigLQIlJiLS_vqTj6i4A
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NzA3MzM3MTEsImV4cCI6MTc3MDczNzMxMX0.yOkPKj60X0kCgoh_jXQZ3zfML7em9PWjB2d55ihVEJQ
 
 {
     "name":"Potato Chips",    
@@ -133,11 +133,11 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsI
   "quantity":3
 }
 ###
-DELETE {{hostName}}/products/1
+DELETE {{hostName}}/products/15
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3NjYxMzQwOTgsImV4cCI6MTc2NjEzNzY5OH0.BRU_Z-xTcFgaW4IigjjnW6eGYYde1SPe3p_BRqlQDJM
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NzA3MzY4MDAsImV4cCI6MTc3MDc0MDQwMH0.htzYVN9FOZpLuhFEKOEFVXy38Uutu9i5n5voMA56B-g
 ###
-PATCH {{hostName}}/products/quantity/1      
+PATCH {{hostName}}/products/quantity/12      
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxOUBnbWFpbC5jb20iLCJpYXQiOjE3Njc5NzE1ODksImV4cCI6MTc2Nzk3NTE4OX0.weAuNLv6b3TneiCB7a1W3JvkHOYscPadQa4Pe-4ALVc
 
