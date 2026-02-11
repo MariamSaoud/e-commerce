@@ -20,9 +20,9 @@ export class ProductService {
     const product = await this.prismaService.product.create({
       data: { category_id: category_id, vendor_id: user_id, ...dto },
     });
-    await client.ZADD('products', {
-      score: product.product_id,
-      value: JSON.stringify(product),
+    await client.json.set(`products:${product.product_id}`, '$', {
+      ...product,
+      price: Number(product.price),
     });
     return product;
   }
@@ -55,10 +55,9 @@ export class ProductService {
                 quantity: myProduct.quantity + dto.quantity,
               },
             });
-            await client.zRemRangeByScore('products', product_id, product_id);
-            await client.zAdd('products', {
-              score: product_id,
-              value: JSON.stringify(myProduct2),
+            await client.json.set(`products:${myProduct2.product_id}`, '$', {
+              ...myProduct2,
+              price: Number(myProduct2.price),
             });
             return myProduct2;
           } else {
@@ -69,18 +68,16 @@ export class ProductService {
                 quantity: myProduct.quantity + dto.quantity,
               },
             });
-            await client.zRemRangeByScore('products', product_id, product_id);
-            await client.zAdd('products', {
-              score: product_id,
-              value: JSON.stringify(myProduct2),
+            await client.json.set(`products:${myProduct2.product_id}`, '$', {
+              ...myProduct2,
+              price: Number(myProduct2.price),
             });
             return myProduct2;
           }
         } else {
-          await client.zRemRangeByScore('products', product_id, product_id);
-          await client.zAdd('products', {
-            score: product_id,
-            value: JSON.stringify(myProduct),
+          await client.json.set(`products:${myProduct.product_id}`, '$', {
+            ...myProduct,
+            price: Number(myProduct.price),
           });
           return myProduct;
         }
@@ -107,10 +104,9 @@ export class ProductService {
               quantity: myProduct.quantity + dto.quantity,
             },
           });
-          await client.zRemRangeByScore('products', product_id, product_id);
-          await client.zAdd('products', {
-            score: product_id,
-            value: JSON.stringify(myProduct2),
+          await client.json.set(`products:${myProduct2.product_id}`, '$', {
+            ...myProduct2,
+            price: Number(myProduct2.price),
           });
           return myProduct2;
         } else {
@@ -121,18 +117,16 @@ export class ProductService {
               quantity: myProduct.quantity + dto.quantity,
             },
           });
-          await client.zRemRangeByScore('products', product_id, product_id);
-          await client.zAdd('products', {
-            score: product_id,
-            value: JSON.stringify(myProduct2),
+          await client.json.set(`products:${myProduct2.product_id}`, '$', {
+            ...myProduct2,
+            price: Number(myProduct2.price),
           });
           return myProduct2;
         }
       } else {
-        await client.zRemRangeByScore('products', product_id, product_id);
-        await client.zAdd('products', {
-          score: product_id,
-          value: JSON.stringify(myProduct),
+        await client.json.set(`products:${myProduct.product_id}`, '$', {
+          ...myProduct,
+          price: Number(myProduct.price),
         });
         return myProduct;
       }
@@ -153,15 +147,12 @@ export class ProductService {
     }
     if (role == 'VENDOR') {
       if (myPermissions) {
-        await client.zRemRangeByScore('products', product_id, product_id);
-        return await this.prismaService.product.delete({
-          where: { product_id: product_id },
-        });
+        await client.del(`products:${myProduct.product_id}`);
       } else {
         throw new ForbiddenException('You Are Not The Product Owner!');
       }
     } else {
-      await client.zRemRangeByScore('products', product_id, product_id);
+      await client.del(`products:${myProduct.product_id}`);
       return await this.prismaService.product.delete({
         where: { product_id: product_id },
       });
@@ -198,10 +189,9 @@ export class ProductService {
           availability: !myProduct.availability,
         },
       });
-      await client.zRemRangeByScore('products', product_id, product_id);
-      await client.zAdd('products', {
-        score: product_id,
-        value: JSON.stringify(myProduct2),
+      await client.json.set(`products:${myProduct2.product_id}`, '$', {
+        ...myProduct2,
+        price: Number(myProduct2.price),
       });
       return myProduct2;
     } else if (myPermissions && myProduct.availability) {
@@ -209,10 +199,9 @@ export class ProductService {
         where: { product_id: product_id },
         data: { quantity: quantity.quantity + myProduct.quantity },
       });
-      await client.zRemRangeByScore('products', product_id, product_id);
-      await client.zAdd('products', {
-        score: product_id,
-        value: JSON.stringify(myProduct2),
+      await client.json.set(`products:${myProduct2.product_id}`, '$', {
+        ...myProduct2,
+        price: Number(myProduct2.price),
       });
       return myProduct2;
     } else {
@@ -225,20 +214,12 @@ export class ProductService {
     const total = Math.ceil((await this.prismaService.product.count()) / limit);
     const pagination = { page: page, limit: limit, numberOfPages: total };
 
-    const mydata = await client.zRange('products', '-inf', '+inf', {
-      BY: 'SCORE',
-      LIMIT: {
-        offset: offset,
-        count: limit,
-      },
+    const mydata = await client.ft.search('product_idx', '*', {
+      LIMIT: { from: Number(offset), size: Number(limit) },
     });
     return {
-      // data: await this.prismaService.product.findMany({
-      //   skip: offset,
-      //   take: limit,
-      // }),
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-      data: mydata.map((item) => JSON.parse(item)),
+      data: mydata.documents,
       pagination: pagination,
     };
   }
@@ -254,10 +235,9 @@ export class ProductService {
       where: { product_id: product_id },
       data: { is_deactivated: !myProduct.is_deactivated },
     });
-    await client.zRemRangeByScore('products', product_id, product_id);
-    await client.zAdd('products', {
-      score: product_id,
-      value: JSON.stringify(myProduct2),
+    await client.json.set(`products:${myProduct2.product_id}`, '$', {
+      ...myProduct2,
+      price: Number(myProduct2.price),
     });
     return myProduct2;
   }
@@ -273,23 +253,19 @@ export class ProductService {
       where: { product_id: product_id },
       data: { is_suspend: !myProduct.is_suspend },
     });
-    await client.zRemRangeByScore('products', product_id, product_id);
-    await client.zAdd('products', {
-      score: product_id,
-      value: JSON.stringify(myProduct2),
+    await client.json.set(`products:${myProduct2.product_id}`, '$', {
+      ...myProduct2,
+      price: Number(myProduct2.price),
     });
     return myProduct2;
   }
   async getProduct(product_id: number) {
     const client = this.redisClient.getClient();
-    const myProduct = await client.zRange('products', product_id, product_id, {
-      BY: 'SCORE',
-    });
-    if (!myProduct[0]) {
+    const myProduct = await client.json.get(`products:${product_id}`);
+    if (!myProduct) {
       throw new NotFoundException('the product deleted previously!');
     }
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return JSON.parse(myProduct[0]);
+    return myProduct;
   }
   async getVendorProducts(page: number, limit: number) {
     //the pagination depends on products not vendors!
