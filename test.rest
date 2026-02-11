@@ -149,6 +149,10 @@ GET {{hostName}}/products/vendor?page=1&limit=2
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NzA2NDc0NDUsImV4cCI6MTc3MDY1MTA0NX0.U3wlh66gp95wnvYa7ZpYtP92htJavhXt3Qmqocy9DSA
 ###
+GET {{hostName}}/products/vendor-public?page=1&limit=2
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NzA2NDc0NDUsImV4cCI6MTc3MDY1MTA0NX0.U3wlh66gp95wnvYa7ZpYtP92htJavhXt3Qmqocy9DSA
+###
 PATCH {{hostName}}/products/activate/2
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY4NDQyMjQsImV4cCI6MTc2Njg0NzgyNH0.fkeoQI1MiOCBx1rC80Z5fextc7lmUcgY950en3sHvhg
@@ -157,7 +161,7 @@ PATCH {{hostName}}/products/suspend/2
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY4NDQyMjQsImV4cCI6MTc2Njg2MjIyNH0.oQ0ocfvNy6-YhMzkDnqyzkQRgwsbjUYuAgg7_BN4YXc
 ###
-GET {{hostName}}/products/21
+GET {{hostName}}/products/22
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NjY4NDQyMjQsImV4cCI6MTc2Njg0NzgyNH0.fkeoQI1MiOCBx1rC80Z5fextc7lmUcgY950en3sHvhg
 ###

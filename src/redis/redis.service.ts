@@ -26,8 +26,6 @@ export class RedisService implements OnModuleInit {
   async onModuleInit() {
     try {
       // @typescript-eslint/no-unsafe-member-access
-      await this.client.ft.dropIndex('product_idx').catch(() => {});
-      // @typescript-eslint/no-unsafe-member-access
       await this.client.ft.create(
         'product_idx',
         {

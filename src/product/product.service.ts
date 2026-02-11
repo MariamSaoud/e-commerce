@@ -16,13 +16,8 @@ export class ProductService {
     private redisClient: RedisService,
   ) {}
   async addProduct(dto: addProductDto, category_id: number, user_id: number) {
-    const client = this.redisClient.getClient();
     const product = await this.prismaService.product.create({
       data: { category_id: category_id, vendor_id: user_id, ...dto },
-    });
-    await client.json.set(`products:${product.product_id}`, '$', {
-      ...product,
-      price: Number(product.price),
     });
     return product;
   }
@@ -55,10 +50,7 @@ export class ProductService {
                 quantity: myProduct.quantity + dto.quantity,
               },
             });
-            await client.json.set(`products:${myProduct2.product_id}`, '$', {
-              ...myProduct2,
-              price: Number(myProduct2.price),
-            });
+            await client.json.del(`products:${myProduct2.product_id}`);
             return myProduct2;
           } else {
             const myProduct2 = await this.prismaService.product.update({
@@ -68,17 +60,11 @@ export class ProductService {
                 quantity: myProduct.quantity + dto.quantity,
               },
             });
-            await client.json.set(`products:${myProduct2.product_id}`, '$', {
-              ...myProduct2,
-              price: Number(myProduct2.price),
-            });
+            await client.json.del(`products:${myProduct2.product_id}`);
             return myProduct2;
           }
         } else {
-          await client.json.set(`products:${myProduct.product_id}`, '$', {
-            ...myProduct,
-            price: Number(myProduct.price),
-          });
+          await client.json.del(`products:${myProduct.product_id}`);
           return myProduct;
         }
       } else {
@@ -104,10 +90,7 @@ export class ProductService {
               quantity: myProduct.quantity + dto.quantity,
             },
           });
-          await client.json.set(`products:${myProduct2.product_id}`, '$', {
-            ...myProduct2,
-            price: Number(myProduct2.price),
-          });
+          await client.json.del(`products:${myProduct2.product_id}`);
           return myProduct2;
         } else {
           const myProduct2 = await this.prismaService.product.update({
@@ -117,17 +100,11 @@ export class ProductService {
               quantity: myProduct.quantity + dto.quantity,
             },
           });
-          await client.json.set(`products:${myProduct2.product_id}`, '$', {
-            ...myProduct2,
-            price: Number(myProduct2.price),
-          });
+          await client.json.del(`products:${myProduct2.product_id}`);
           return myProduct2;
         }
       } else {
-        await client.json.set(`products:${myProduct.product_id}`, '$', {
-          ...myProduct,
-          price: Number(myProduct.price),
-        });
+        await client.json.del(`products:${myProduct.product_id}`);
         return myProduct;
       }
     }
@@ -189,20 +166,14 @@ export class ProductService {
           availability: !myProduct.availability,
         },
       });
-      await client.json.set(`products:${myProduct2.product_id}`, '$', {
-        ...myProduct2,
-        price: Number(myProduct2.price),
-      });
+      await client.json.del(`products:${myProduct2.product_id}`);
       return myProduct2;
     } else if (myPermissions && myProduct.availability) {
       const myProduct2 = await this.prismaService.product.update({
         where: { product_id: product_id },
         data: { quantity: quantity.quantity + myProduct.quantity },
       });
-      await client.json.set(`products:${myProduct2.product_id}`, '$', {
-        ...myProduct2,
-        price: Number(myProduct2.price),
-      });
+      await client.json.del(`products:${myProduct2.product_id}`);
       return myProduct2;
     } else {
       throw new ForbiddenException('You Are Not The Product Owner!');
@@ -215,10 +186,13 @@ export class ProductService {
     const pagination = { page: page, limit: limit, numberOfPages: total };
 
     const mydata = await client.ft.search('product_idx', '*', {
+      SORTBY: {
+        BY: 'product_id',
+        DIRECTION: 'ASC',
+      },
       LIMIT: { from: Number(offset), size: Number(limit) },
     });
     return {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       data: mydata.documents,
       pagination: pagination,
     };
@@ -235,10 +209,7 @@ export class ProductService {
       where: { product_id: product_id },
       data: { is_deactivated: !myProduct.is_deactivated },
     });
-    await client.json.set(`products:${myProduct2.product_id}`, '$', {
-      ...myProduct2,
-      price: Number(myProduct2.price),
-    });
+    await client.json.del(`products:${myProduct2.product_id}`);
     return myProduct2;
   }
   async suspendProduct(product_id: number) {
@@ -253,23 +224,57 @@ export class ProductService {
       where: { product_id: product_id },
       data: { is_suspend: !myProduct.is_suspend },
     });
-    await client.json.set(`products:${myProduct2.product_id}`, '$', {
-      ...myProduct2,
-      price: Number(myProduct2.price),
-    });
+    await client.json.del(`products:${myProduct2.product_id}`);
     return myProduct2;
   }
   async getProduct(product_id: number) {
     const client = this.redisClient.getClient();
-    const myProduct = await client.json.get(`products:${product_id}`);
+    let myProduct = await client.json.get(`products:${product_id}`);
     if (!myProduct) {
-      throw new NotFoundException('the product deleted previously!');
+      const dbProduct = await this.prismaService.product.findUnique({
+        where: { product_id: product_id },
+      });
+      if (dbProduct) {
+        myProduct = await client.json.set(`products:${product_id}`, '$', {
+          ...dbProduct,
+          price: Number(dbProduct.price),
+        });
+        await client.expire(`products:${product_id}`, 3600);
+        myProduct = await client.json.get(`products:${product_id}`);
+      } else {
+        throw new NotFoundException('the product is not in db!');
+      }
     }
     return myProduct;
   }
   async getVendorProducts(page: number, limit: number) {
     //the pagination depends on products not vendors!
-    const offset = (page - 1) * limit;
+    // const offset = (page - 1) * limit;
+    const client = this.redisClient.getClient();
+    let vendorProducts = await client.get('vendor:products');
+    if (!vendorProducts) {
+      const dbVendorProducts = await this.prismaService.user.findMany({
+        where: { role: 'VENDOR' },
+        select: {
+          user_id: true,
+          first_name: true,
+          middle_name: true,
+          last_name: true,
+          product: true,
+        },
+      });
+      vendorProducts = await client.set(
+        'vendor:products',
+        JSON.stringify(dbVendorProducts),
+      );
+      vendorProducts = await client.get('vendor:products');
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      vendorProducts = JSON.parse(vendorProducts!);
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      vendorProducts = JSON.parse(vendorProducts);
+    }
+
     const pagination = {
       page: page,
       limit: limit,
@@ -278,16 +283,7 @@ export class ProductService {
         limit,
     };
     return {
-      data: await this.prismaService.user.findMany({
-        where: { role: 'VENDOR' },
-        select: {
-          user_id: true,
-          first_name: true,
-          middle_name: true,
-          last_name: true,
-          product: { take: limit, skip: offset },
-        },
-      }),
+      data: vendorProducts,
       pagination: pagination,
     };
   }
