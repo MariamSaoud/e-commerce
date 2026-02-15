@@ -249,9 +249,11 @@ export class ProductService {
   }
   async getVendorProducts(page: number, limit: number) {
     //the pagination depends on products not vendors!
-    // const offset = (page - 1) * limit;
+    const offset = (page - 1) * limit;
     const client = this.redisClient.getClient();
-    let vendorProducts = await client.get('vendor:products');
+    let vendorProducts = await client.get(
+      `vendor:products:p:${page}:l:${limit}`,
+    );
     if (!vendorProducts) {
       const dbVendorProducts = await this.prismaService.user.findMany({
         where: { role: 'VENDOR' },
@@ -260,14 +262,15 @@ export class ProductService {
           first_name: true,
           middle_name: true,
           last_name: true,
-          product: true,
+          product: { take: limit, skip: offset },
         },
       });
-      vendorProducts = await client.set(
-        'vendor:products',
+      await client.set(
+        `vendor:products:p:${page}:l:${limit}`,
         JSON.stringify(dbVendorProducts),
       );
-      vendorProducts = await client.get('vendor:products');
+      await client.expire(`vendor:products:p:${page}:l:${limit}`, 3600);
+      vendorProducts = await client.get(`vendor:products:p:${page}:l:${limit}`);
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       vendorProducts = JSON.parse(vendorProducts!);
     } else {
@@ -278,9 +281,10 @@ export class ProductService {
     const pagination = {
       page: page,
       limit: limit,
-      total:
+      total: Math.ceil(
         (await this.prismaService.user.count({ where: { role: 'VENDOR' } })) /
-        limit,
+          limit,
+      ),
     };
     return {
       data: vendorProducts,

@@ -149,7 +149,7 @@ GET {{hostName}}/products/vendor?page=1&limit=2
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NzA2NDc0NDUsImV4cCI6MTc3MDY1MTA0NX0.U3wlh66gp95wnvYa7ZpYtP92htJavhXt3Qmqocy9DSA
 ###
-GET {{hostName}}/products/vendor-public?page=1&limit=2
+GET {{hostName}}/products/vendor-public?page=2&limit=1
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3NzA2NDc0NDUsImV4cCI6MTc3MDY1MTA0NX0.U3wlh66gp95wnvYa7ZpYtP92htJavhXt3Qmqocy9DSA
 ###
