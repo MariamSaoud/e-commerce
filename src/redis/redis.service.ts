@@ -1,9 +1,9 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, type RedisClientType } from 'redis';
 
 @Injectable()
-export class RedisService implements OnModuleInit {
+export class RedisService {
   private client: RedisClientType;
   constructor(private config: ConfigService) {
     const redisUrl: string = config.get('REDIS_URL')!;
@@ -20,61 +20,28 @@ export class RedisService implements OnModuleInit {
         console.error('Could not connect to Redis:', err);
       });
   }
-  getClient(): RedisClientType {
-    return this.client;
+  async addToRedis(key: string, value: any) {
+    return await this.client.set(key, JSON.stringify(value), {
+      expiration: { type: 'EX', value: 3600 },
+    });
   }
-  async onModuleInit() {
-    try {
-      // @typescript-eslint/no-unsafe-member-access
-      await this.client.ft.create(
-        'product_idx',
-        {
-          '$.name': {
-            type: 'TEXT',
-            AS: 'name',
-          },
-          '$.description': {
-            type: 'TEXT',
-            AS: 'description',
-          },
-          '$.price': {
-            type: 'NUMERIC',
-            AS: 'price',
-          },
-          '$.product_id': {
-            type: 'NUMERIC',
-            AS: 'product_id',
-          },
-          '$.category_id': {
-            type: 'NUMERIC',
-            AS: 'category',
-          },
-          '$.availability': {
-            type: 'TAG',
-            AS: 'availability',
-          },
-          '$.is_suspend': {
-            type: 'TAG',
-            AS: 'is_suspend',
-          },
-          '$.is_deactivated': {
-            type: 'TAG',
-            AS: 'is_deactivated',
-          },
-        },
-        {
-          ON: 'JSON',
-          PREFIX: 'products:',
-        },
-      );
-      console.log('Index created successfully!');
-    } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      if (e.message === 'Index already exists') {
-        console.log('Index already exists, skipping...');
-      } else {
-        console.error('Error creating i ndex:', e);
-      }
+  async removeFromRedis(key: string) {
+    return await this.client.del(key);
+  }
+  async getFromRedis(key: string) {
+    const itemFromRedis = await this.client.get(key);
+    if (!itemFromRedis) {
+      return false;
     }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+    return JSON.parse(itemFromRedis);
+  }
+  async deletePattern(pattern: string) {
+    const patternMatches = await this.client.keys(pattern);
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
+    patternMatches.forEach(async (e) => {
+      await this.removeFromRedis(e);
+    });
+    return true;
   }
 }

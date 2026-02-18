@@ -27,7 +27,6 @@ export class ProductService {
     user_id: number,
     role: string,
   ) {
-    const client = this.redisClient.getClient();
     if (role == 'VENDOR') {
       const myPermissions = await this.product_permissions(product_id, user_id);
       if (myPermissions) {
@@ -50,7 +49,9 @@ export class ProductService {
                 quantity: myProduct.quantity + dto.quantity,
               },
             });
-            await client.json.del(`products:${myProduct2.product_id}`);
+            await this.redisClient.removeFromRedis(`product:${product_id}`);
+            await this.redisClient.deletePattern(`products*`);
+            await this.redisClient.deletePattern(`vendor:products*`);
             return myProduct2;
           } else {
             const myProduct2 = await this.prismaService.product.update({
@@ -60,11 +61,15 @@ export class ProductService {
                 quantity: myProduct.quantity + dto.quantity,
               },
             });
-            await client.json.del(`products:${myProduct2.product_id}`);
+            await this.redisClient.removeFromRedis(`product:${product_id}`);
+            await this.redisClient.deletePattern(`products*`);
+            await this.redisClient.deletePattern(`vendor:products*`);
             return myProduct2;
           }
         } else {
-          await client.json.del(`products:${myProduct.product_id}`);
+          await this.redisClient.removeFromRedis(`product:${product_id}`);
+          await this.redisClient.deletePattern(`products*`);
+          await this.redisClient.deletePattern(`vendor:products*`);
           return myProduct;
         }
       } else {
@@ -90,7 +95,9 @@ export class ProductService {
               quantity: myProduct.quantity + dto.quantity,
             },
           });
-          await client.json.del(`products:${myProduct2.product_id}`);
+          await this.redisClient.removeFromRedis(`product:${product_id}`);
+          await this.redisClient.deletePattern(`products*`);
+          await this.redisClient.deletePattern(`vendor:products*`);
           return myProduct2;
         } else {
           const myProduct2 = await this.prismaService.product.update({
@@ -100,11 +107,15 @@ export class ProductService {
               quantity: myProduct.quantity + dto.quantity,
             },
           });
-          await client.json.del(`products:${myProduct2.product_id}`);
+          await this.redisClient.removeFromRedis(`product:${product_id}`);
+          await this.redisClient.deletePattern(`products*`);
+          await this.redisClient.deletePattern(`vendor:products*`);
           return myProduct2;
         }
       } else {
-        await client.json.del(`products:${myProduct.product_id}`);
+        await this.redisClient.removeFromRedis(`product:${product_id}`);
+        await this.redisClient.deletePattern(`products*`);
+        await this.redisClient.deletePattern(`vendor:products*`);
         return myProduct;
       }
     }
@@ -114,7 +125,6 @@ export class ProductService {
     user_id: number,
     role: string,
   ) {
-    const client = this.redisClient.getClient();
     const myPermissions = await this.product_permissions(product_id, user_id);
     const myProduct = await this.prismaService.product.findUnique({
       where: { product_id: product_id },
@@ -124,12 +134,16 @@ export class ProductService {
     }
     if (role == 'VENDOR') {
       if (myPermissions) {
-        await client.del(`products:${myProduct.product_id}`);
+        await this.redisClient.removeFromRedis(`product:${product_id}`);
+        await this.redisClient.deletePattern(`products*`);
+        await this.redisClient.deletePattern(`vendor:products*`);
       } else {
         throw new ForbiddenException('You Are Not The Product Owner!');
       }
     } else {
-      await client.del(`products:${myProduct.product_id}`);
+      await this.redisClient.removeFromRedis(`product:${product_id}`);
+      await this.redisClient.deletePattern(`products*`);
+      await this.redisClient.deletePattern(`vendor:products*`);
       return await this.prismaService.product.delete({
         where: { product_id: product_id },
       });
@@ -150,7 +164,6 @@ export class ProductService {
     user_id: number,
     quantity: QuantityDto,
   ) {
-    const client = this.redisClient.getClient();
     const myPermissions = await this.product_permissions(product_id, user_id);
     const myProduct = await this.prismaService.product.findUnique({
       where: { product_id: product_id },
@@ -166,39 +179,52 @@ export class ProductService {
           availability: !myProduct.availability,
         },
       });
-      await client.json.del(`products:${myProduct2.product_id}`);
+      await this.redisClient.removeFromRedis(`product:${product_id}`);
+      await this.redisClient.deletePattern(`products*`);
+      await this.redisClient.deletePattern(`vendor:products*`);
       return myProduct2;
     } else if (myPermissions && myProduct.availability) {
       const myProduct2 = await this.prismaService.product.update({
         where: { product_id: product_id },
         data: { quantity: quantity.quantity + myProduct.quantity },
       });
-      await client.json.del(`products:${myProduct2.product_id}`);
+      await this.redisClient.removeFromRedis(`product:${product_id}`);
+      await this.redisClient.deletePattern(`products*`);
+      await this.redisClient.deletePattern(`vendor:products*`);
       return myProduct2;
     } else {
       throw new ForbiddenException('You Are Not The Product Owner!');
     }
   }
   async readMyProducts(page: number, limit: number) {
-    const client = this.redisClient.getClient();
     const offset = (page - 1) * limit;
     const total = Math.ceil((await this.prismaService.product.count()) / limit);
     const pagination = { page: page, limit: limit, numberOfPages: total };
-
-    const mydata = await client.ft.search('product_idx', '*', {
-      SORTBY: {
-        BY: 'product_id',
-        DIRECTION: 'ASC',
-      },
-      LIMIT: { from: Number(offset), size: Number(limit) },
-    });
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    let myProduct = await this.redisClient.getFromRedis(
+      `products:p:${page}:l:${limit}`,
+    );
+    if (!myProduct) {
+      const mydata = await this.prismaService.product.findMany({
+        take: limit,
+        skip: offset,
+      });
+      myProduct = await this.redisClient.addToRedis(
+        `products:p:${page}:l:${limit}`,
+        mydata,
+      );
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      myProduct = await this.redisClient.getFromRedis(
+        `products:p:${page}:l:${limit}`,
+      );
+    }
     return {
-      data: mydata.documents,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: myProduct,
       pagination: pagination,
     };
   }
   async activateProduct(product_id: number) {
-    const client = this.redisClient.getClient();
     const myProduct = await this.prismaService.product.findUnique({
       where: { product_id: product_id },
     });
@@ -209,11 +235,12 @@ export class ProductService {
       where: { product_id: product_id },
       data: { is_deactivated: !myProduct.is_deactivated },
     });
-    await client.json.del(`products:${myProduct2.product_id}`);
+    await this.redisClient.removeFromRedis(`product:${product_id}`);
+    await this.redisClient.deletePattern(`products*`);
+    await this.redisClient.deletePattern(`vendor:products*`);
     return myProduct2;
   }
   async suspendProduct(product_id: number) {
-    const client = this.redisClient.getClient();
     const myProduct = await this.prismaService.product.findUnique({
       where: { product_id: product_id },
     });
@@ -224,34 +251,41 @@ export class ProductService {
       where: { product_id: product_id },
       data: { is_suspend: !myProduct.is_suspend },
     });
-    await client.json.del(`products:${myProduct2.product_id}`);
+    await this.redisClient.removeFromRedis(`product:${product_id}`);
+    await this.redisClient.deletePattern(`products*`);
+    await this.redisClient.deletePattern(`vendor:products*`);
     return myProduct2;
   }
   async getProduct(product_id: number) {
-    const client = this.redisClient.getClient();
-    let myProduct = await client.json.get(`products:${product_id}`);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    let myProduct = await this.redisClient.getFromRedis(
+      `product:${product_id}`,
+    );
     if (!myProduct) {
       const dbProduct = await this.prismaService.product.findUnique({
         where: { product_id: product_id },
       });
       if (dbProduct) {
-        myProduct = await client.json.set(`products:${product_id}`, '$', {
-          ...dbProduct,
-          price: Number(dbProduct.price),
-        });
-        await client.expire(`products:${product_id}`, 3600);
-        myProduct = await client.json.get(`products:${product_id}`);
+        myProduct = await this.redisClient.addToRedis(
+          `product:${product_id}`,
+          dbProduct,
+        );
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        myProduct = await this.redisClient.getFromRedis(
+          `product:${product_id}`,
+        );
       } else {
         throw new NotFoundException('the product is not in db!');
       }
     }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return myProduct;
   }
   async getVendorProducts(page: number, limit: number) {
     //the pagination depends on products not vendors!
     const offset = (page - 1) * limit;
-    const client = this.redisClient.getClient();
-    let vendorProducts = await client.get(
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    let vendorProducts = await this.redisClient.getFromRedis(
       `vendor:products:p:${page}:l:${limit}`,
     );
     if (!vendorProducts) {
@@ -262,20 +296,19 @@ export class ProductService {
           first_name: true,
           middle_name: true,
           last_name: true,
-          product: { take: limit, skip: offset },
+          product: true,
         },
+        take: limit,
+        skip: offset,
       });
-      await client.set(
+      await this.redisClient.addToRedis(
         `vendor:products:p:${page}:l:${limit}`,
-        JSON.stringify(dbVendorProducts),
+        dbVendorProducts,
       );
-      await client.expire(`vendor:products:p:${page}:l:${limit}`, 3600);
-      vendorProducts = await client.get(`vendor:products:p:${page}:l:${limit}`);
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      vendorProducts = JSON.parse(vendorProducts!);
-    } else {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      vendorProducts = JSON.parse(vendorProducts);
+      vendorProducts = await this.redisClient.getFromRedis(
+        `vendor:products:p:${page}:l:${limit}`,
+      );
     }
 
     const pagination = {
@@ -287,6 +320,7 @@ export class ProductService {
       ),
     };
     return {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       data: vendorProducts,
       pagination: pagination,
     };
