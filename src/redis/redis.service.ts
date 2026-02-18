@@ -37,11 +37,25 @@ export class RedisService {
     return JSON.parse(itemFromRedis);
   }
   async deletePattern(pattern: string) {
-    const patternMatches = await this.client.keys(pattern);
-    // eslint-disable-next-line @typescript-eslint/no-misused-promises
-    patternMatches.forEach(async (e) => {
-      await this.removeFromRedis(e);
-    });
+    const patternMatches = this.client.scanIterator({ MATCH: pattern });
+    let keysBatch: string[] = [];
+    for await (const result of patternMatches) {
+      if (Array.isArray(result)) {
+        keysBatch.push(...result);
+      } else {
+        keysBatch.push(result);
+      }
+
+      if (keysBatch.length >= 100) {
+        await this.client.del(keysBatch);
+        keysBatch = [];
+      }
+    }
+
+    if (keysBatch.length > 0) {
+      await this.client.del(keysBatch);
+    }
+
     return true;
   }
 }
