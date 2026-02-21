@@ -4,7 +4,6 @@ import { faker } from '@faker-js/faker';
 import * as argon from 'argon2';
 import * as dotenv from 'dotenv';
 
-// 1. تحميل ملف الـ .env يدوياً لضمان وجوده في Process
 dotenv.config();
 
 async function bootstrap() {
