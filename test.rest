@@ -294,7 +294,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsI
 PATCH {{hostName}}/users/approve/1
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3Njc5NjkwMTcsImV4cCI6MTc2Nzk3MjYxN30.hR_yP5PpIjce0sYkwekfq4dhhc10QdAroVHFSIWJJs0
 ###
-POST {{hostName}}/payment/1
+POST {{hostName}}/payment/2
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoibG92ZWx5bWFybW91c2guc2FvdWQxNEBnbWFpbC5jb20iLCJpYXQiOjE3Njg4NDI2ODYsImV4cCI6MTc2ODg0NjI4Nn0.5bv4DeB6C_WcJ_ouaHVJ2K2pvCzawgBnv0YMLQXy1Dw
 

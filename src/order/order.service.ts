@@ -4,12 +4,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { RedisService } from '../redis/redis.service.js';
 
 @Injectable()
 export class OrderService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(
+    private prismaService: PrismaService,
+    private redisService: RedisService,
+  ) {}
   async cancelOrder(order_id: number, user_id: number) {
     if (await this.order_permissions(order_id, user_id)) {
+      await this.redisService.removeFromRedis('statistics');
       return await this.prismaService.order.update({
         where: { order_id: order_id },
         data: { status: 'CANCELED' },
@@ -59,6 +64,7 @@ export class OrderService {
       where: { order_id: order_id },
       data: { status: 'CONFIRMED', sending_date: new Date() },
     });
+    await this.redisService.removeFromRedis('statistics');
     return myOrder;
   }
   async showMyOrder(user_id: number, page: number, limit: number) {

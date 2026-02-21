@@ -1,10 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AmountDto } from './dto/amount.dto.js';
+import { RedisService } from '../redis/redis.service.js';
 
 @Injectable()
 export class PaymentService {
-  constructor(private prismaService: PrismaService) {}
+  constructor(
+    private prismaService: PrismaService,
+    private redisClient: RedisService,
+  ) {}
   async payForPrder(
     order_id: number,
     amount: AmountDto,
@@ -39,8 +43,9 @@ export class PaymentService {
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
       throw new BadRequestException(`You Cannot Pay More Than ${haveToPay}`);
     } else {
+      await this.redisClient.removeFromRedis('statistics');
       return {
-        data: this.prismaService
+        data: await this.prismaService
           .$transaction(async (tx) => {
             await tx.order.update({
               where: { order_id: order_id },

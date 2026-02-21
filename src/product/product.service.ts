@@ -19,6 +19,7 @@ export class ProductService {
     const product = await this.prismaService.product.create({
       data: { category_id: category_id, vendor_id: user_id, ...dto },
     });
+    await this.redisClient.removeFromRedis('statistics');
     return product;
   }
   async updateProductDetails(
@@ -134,6 +135,7 @@ export class ProductService {
     }
     if (role == 'VENDOR') {
       if (myPermissions) {
+        await this.redisClient.removeFromRedis('statistics');
         await this.redisClient.removeFromRedis(`product:${product_id}`);
         await this.redisClient.deletePattern(`products*`);
         await this.redisClient.deletePattern(`vendor:products*`);
@@ -141,6 +143,7 @@ export class ProductService {
         throw new ForbiddenException('You Are Not The Product Owner!');
       }
     } else {
+      await this.redisClient.removeFromRedis('statistics');
       await this.redisClient.removeFromRedis(`product:${product_id}`);
       await this.redisClient.deletePattern(`products*`);
       await this.redisClient.deletePattern(`vendor:products*`);
