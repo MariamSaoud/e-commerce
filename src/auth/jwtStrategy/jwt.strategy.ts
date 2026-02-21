@@ -27,8 +27,3 @@ export class jwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     return user;
   }
 }
-//{
-//  "access_token": "...",
-//  "refresh_token": "..."
-//}
-//ask about refresh token in jwt strategy
