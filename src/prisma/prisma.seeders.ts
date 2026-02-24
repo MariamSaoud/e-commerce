@@ -3,6 +3,7 @@ import { PrismaService } from './prisma.service.js';
 import { faker } from '@faker-js/faker';
 import * as argon from 'argon2';
 import * as dotenv from 'dotenv';
+import { randomBytes } from 'node:crypto';
 
 dotenv.config();
 
@@ -44,59 +45,66 @@ async function bootstrap() {
       ),
     );
 
-    console.log('Seeding 50 users...');
-    const users: any[] = [];
+    console.log('Seeding 1000 users...');
+    let users: any[] = [];
     const hashedPassword = await argon.hash('password123');
-    for (let i = 0; i < 50; i++) {
-      const user = await prisma.user.create({
-        data: {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    for (let i = 0; i < 10; i++) {
+      for (let j = 0; j < 100; j++) {
+        const user = {
           first_name: faker.person.firstName(),
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+
           middle_name: faker.person.middleName(),
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+
           last_name: faker.person.lastName(),
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+
           full_address: faker.location.streetAddress(),
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-          email: faker.internet.email().toLowerCase(),
+
+          email: `ma${randomBytes(6).toString('hex')}_${faker.internet.email().toLowerCase()}`,
           password: hashedPassword,
-          role: i % 5 === 0 ? 'VENDOR' : 'USER',
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+          role: j % 5 === 0 ? 'VENDOR' : 'USER',
+
           mobile_number: faker.phone.number(),
-        },
+        };
+        users.push(user);
+      }
+      await prisma.user.createMany({
+        data: users,
       });
-      users.push(user);
+      users = [];
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    const vendors = users.filter((u) => u.role === 'VENDOR');
-    console.log('Seeding 200 products...');
-    for (let i = 0; i < 200; i++) {
-      await prisma.product.create({
-        data: {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    const vendors = await prisma.user.findMany({
+      where: { role: 'VENDOR' },
+      select: { user_id: true },
+    });
+    console.log('Seeding 2000 products...');
+    for (let i = 0; i < 20; i++) {
+      let products: any[] = [];
+      for (let j = 0; j < 100; j++) {
+        const product = {
           name: faker.commerce.productName(),
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+
           description: faker.commerce.productDescription(),
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+
           barcode: faker.string.alphanumeric(10),
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+
           price: parseFloat(faker.commerce.price({ min: 10, max: 1000 })),
           notes: 'Seed data',
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+
           quantity: faker.number.int({ min: 1, max: 100 }),
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
           vendor_id:
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
             vendors[Math.floor(Math.random() * vendors.length)].user_id,
           category_id:
             categories[Math.floor(Math.random() * categories.length)]
               .category_id,
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-          product_images: { create: [{ img_url: faker.image.url() }] },
-        },
+        };
+        products.push(product);
+      }
+      await prisma.product.createMany({
+        data: products,
       });
+      products = [];
     }
 
     console.log('✅ SEED COMPLETED SUCCESSFULLY!');
