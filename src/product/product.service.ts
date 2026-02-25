@@ -336,22 +336,36 @@ export class ProductService {
   ) {
     const offset = (page - 1) * limit;
     let query = {};
+    let name = 'products:search';
     if (category_id !== undefined) {
       query = { ...query, category_id: category_id };
+      name = name.concat(` c:${category_id}`);
     }
     if (search !== undefined) {
-      query = { ...query, name: { contains: search } };
+      //use search instead of contain to be compatible with the full text search so be carefull!!!
+      query = { ...query, name: { search: search } };
+      name = name.concat(` s:${search}`);
     }
     const total = Math.ceil(
       (await this.prismaService.product.count({ where: query })) / limit,
     );
     const pagination = { page: page, limit: limit, numberOfPages: total };
-    return {
-      data: await this.prismaService.product.findMany({
+    name = name.concat(` p:${page}l:${limit}`);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    let redisSearch = await this.redisClient.getFromRedis(name);
+    if (!redisSearch) {
+      const dbSearch = await this.prismaService.product.findMany({
         where: query,
         take: limit,
         skip: offset,
-      }),
+      });
+      redisSearch = await this.redisClient.addToRedis(name, dbSearch);
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      redisSearch = await this.redisClient.getFromRedis(name);
+    }
+    return {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      data: redisSearch,
       pagination: pagination,
     };
   }

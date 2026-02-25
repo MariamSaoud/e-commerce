@@ -95,6 +95,7 @@ model product {
 
   @@index([category_id], map: "Product_category_id_fkey")
   @@index([vendor_id], map: "Product_vendor_id_fkey")
+  @@fulltext([name])
 }
 
 model product_images {
